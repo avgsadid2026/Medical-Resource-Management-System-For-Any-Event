@@ -1,7 +1,7 @@
 import type { ApiMeta, AuthUser, UserRole } from '@/types/emrms';
 
-const STORAGE_KEY = 'medijigs_cloud_demo_db_v4';
-const SESSION_USER_KEY = 'medijigs_cloud_session_user_v4';
+const STORAGE_KEY = 'medijigs_cloud_demo_db_v5';
+const SESSION_USER_KEY = 'medijigs_cloud_session_user_v5';
 
 const DEFAULT_ROLE_PASSWORDS: Record<string, string> = {
   'admin@baust-demo.edu.bd': 'Admin@Medijigs#2026',
@@ -324,7 +324,7 @@ function buildInitialDemoDb(): DemoDb {
         isStationLead: true,
         radioChannel: 'MED-CH2',
         phoneExt: '4102',
-        dutyStatus: 'CODE_RED',
+        dutyStatus: 'ON_DUTY',
         stationId: 'st-bravo',
       },
       {
@@ -357,7 +357,7 @@ function buildInitialDemoDb(): DemoDb {
         specialty: 'Field Rapid Response',
         vhfCallsign: 'RN-BRAVO-1',
         isRapidResponder: true,
-        dutyStatus: 'INTERCEPTING',
+        dutyStatus: 'ON_DUTY',
         stationId: 'st-bravo',
       },
       {

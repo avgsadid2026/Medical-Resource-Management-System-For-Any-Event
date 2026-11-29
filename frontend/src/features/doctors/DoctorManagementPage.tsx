@@ -137,10 +137,9 @@ export function DoctorManagementPage() {
           icon="stethoscope"
         />
         <KpiCard
-          label="In Emergency"
-          value={doctors.filter((d) => d.dutyStatus === 'CODE_RED').length}
-          critical={doctors.some((d) => d.dutyStatus === 'CODE_RED')}
-          icon="ecg_heart"
+          label="Off Duty"
+          value={doctors.filter((d) => d.dutyStatus === 'OFF_DUTY').length}
+          icon="person_off"
         />
         <KpiCard
           label="Booth Leaders"
@@ -164,11 +163,8 @@ export function DoctorManagementPage() {
           onChange={(e) => setStatusFilter(e.target.value)}
           className="w-full sm:w-auto"
         >
-          <option value="ALL">All Duty States</option>
+          <option value="ALL">All Statuses</option>
           <option value="ON_DUTY">On Duty</option>
-          <option value="CODE_RED">Code Red</option>
-          <option value="IN_TRANSIT">In Transit</option>
-          <option value="STANDBY">Standby</option>
           <option value="OFF_DUTY">Off Duty</option>
         </GlassSelect>
       </div>
@@ -257,11 +253,8 @@ export function DoctorManagementPage() {
                           }
                           className="py-1"
                         >
-                          <option value="ON_DUTY">ON DUTY</option>
-                          <option value="CODE_RED">CODE RED</option>
-                          <option value="IN_TRANSIT">IN TRANSIT</option>
-                          <option value="STANDBY">STANDBY</option>
-                          <option value="OFF_DUTY">OFF DUTY</option>
+                          <option value="ON_DUTY">On Duty</option>
+                          <option value="OFF_DUTY">Off Duty</option>
                         </GlassSelect>
                       </td>
                     )}

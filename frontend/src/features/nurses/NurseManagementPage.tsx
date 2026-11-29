@@ -138,10 +138,9 @@ export function NurseManagementPage() {
           icon="emergency"
         />
         <KpiCard
-          label="Helping Now"
-          value={nurses.filter((n) => n.dutyStatus === 'INTERCEPTING').length}
-          critical={nurses.some((n) => n.dutyStatus === 'INTERCEPTING')}
-          icon="directions_run"
+          label="Off Duty"
+          value={nurses.filter((n) => n.dutyStatus === 'OFF_DUTY').length}
+          icon="person_off"
         />
       </div>
 
@@ -237,10 +236,8 @@ export function NurseManagementPage() {
                           }
                           className="py-1"
                         >
-                          <option value="ON_DUTY">ON DUTY</option>
-                          <option value="INTERCEPTING">INTERCEPTING</option>
-                          <option value="STANDBY">STANDBY</option>
-                          <option value="OFF_DUTY">OFF DUTY</option>
+                          <option value="ON_DUTY">On Duty</option>
+                          <option value="OFF_DUTY">Off Duty</option>
                         </GlassSelect>
                       </td>
                     )}
