@@ -75,7 +75,7 @@ export function NoticeBoardPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
-  const [filter, setFilter] = useState<'ALL' | 'UNREAD' | 'EMERGENCY' | 'IMPORTANT' | 'NORMAL'>('ALL');
+  const [filter, setFilter] = useState<'ALL' | 'READ' | 'UNREAD' | 'EMERGENCY'>('ALL');
   const [search, setSearch] = useState('');
   const [createOpen, setCreateOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
@@ -214,6 +214,7 @@ export function NoticeBoardPage() {
   };
 
   const unreadNotices = notices.filter((n) => n.isPublished && !readIds.has(n.id));
+  const readNoticesCount = notices.filter((n) => readIds.has(n.id)).length;
   const emergencyCount = notices.filter((n) => n.priority === 'EMERGENCY').length;
   const unreadEmergencyCount = unreadNotices.filter((n) => n.priority === 'EMERGENCY').length;
 
@@ -221,13 +222,9 @@ export function NoticeBoardPage() {
     const q = search.trim().toLowerCase();
     return notices
       .filter((n) => {
+        if (filter === 'READ' && !readIds.has(n.id)) return false;
         if (filter === 'UNREAD' && readIds.has(n.id)) return false;
-        if (
-          (filter === 'EMERGENCY' || filter === 'IMPORTANT' || filter === 'NORMAL') &&
-          n.priority !== filter
-        ) {
-          return false;
-        }
+        if (filter === 'EMERGENCY' && n.priority !== 'EMERGENCY') return false;
         if (q) {
           const hay = `${n.title} ${n.content} ${n.authorName} ${n.priority}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -600,10 +597,9 @@ export function NoticeBoardPage() {
           {(
             [
               ['ALL', `All (${notices.length})`],
+              ['READ', `Read (${readNoticesCount})`],
               ['UNREAD', `Unread (${unreadNotices.length})`],
-              ['EMERGENCY', 'Emergency'],
-              ['IMPORTANT', 'Important'],
-              ['NORMAL', 'General'],
+              ['EMERGENCY', `Emergency (${emergencyCount})`],
             ] as const
           ).map(([key, label]) => (
             <button
