@@ -256,19 +256,19 @@ export function KpiCard({
 export function TriageBadge({ priority }: { priority: string }) {
   const map: Record<string, { label: string; cls: string }> = {
     P1_IMMEDIATE: {
-      label: 'P1 CRITICAL',
+      label: 'Critical',
       cls: 'bg-rose-600/85 dark:bg-rose-500/80 text-white border border-rose-300/50 font-bold shadow-xs',
     },
     P2_URGENT: {
-      label: 'P2 URGENT',
+      label: 'Urgent',
       cls: 'bg-amber-500/20 dark:bg-amber-500/20 text-amber-900 dark:text-amber-200 border border-amber-400/60 dark:border-amber-400/40 font-semibold',
     },
     P3_MINOR: {
-      label: 'P3 MINOR',
+      label: 'Minor',
       cls: 'bg-emerald-500/20 dark:bg-emerald-500/20 text-emerald-900 dark:text-emerald-200 border border-emerald-400/60 dark:border-emerald-400/40 font-semibold',
     },
     UNTRIAGED: {
-      label: 'UNTRIAGED',
+      label: 'Pending',
       cls: 'bg-surface-container-high/70 text-on-surface-variant border border-white/60 dark:border-white/15 font-semibold',
     },
   };

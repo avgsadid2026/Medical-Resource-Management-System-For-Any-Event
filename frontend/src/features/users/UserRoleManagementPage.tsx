@@ -47,11 +47,11 @@ const ALL_ROLES: UserRole[] = [
 ];
 
 const RBAC_MATRIX: Array<{ role: UserRole; scope: string }> = [
-  { role: 'SUPER_ADMIN', scope: 'Full system access, staff accounts, activity logs & security settings' },
-  { role: 'DOCTOR', scope: 'Full patient medical records, vitals, clinical notes, beds & prescribing' },
-  { role: 'NURSE', scope: 'Patient triage, vitals, medicine dispensing & controlled-med co-sign' },
-  { role: 'DISPATCHER', scope: 'Alerts, ambulances, equipment & stations (patient records hidden)' },
-  { role: 'VOLUNTEER', scope: 'Field incident reporting & station directory only (patient records hidden)' },
+  { role: 'SUPER_ADMIN', scope: 'Full access to all pages, user accounts, activity history & settings' },
+  { role: 'DOCTOR', scope: 'Patient medical records, health checks, doctor notes, beds & medicines' },
+  { role: 'NURSE', scope: 'Patient care, health checks, giving medicines & double-check confirmations' },
+  { role: 'DISPATCHER', scope: 'Alerts, ambulances, equipment & booths (patient records hidden)' },
+  { role: 'VOLUNTEER', scope: 'Report medical problems & view notice board only (patient records hidden)' },
 ];
 
 export function UserRoleManagementPage() {

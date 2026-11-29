@@ -38,7 +38,6 @@ export function DoctorManagementPage() {
   const [bmdcNumber, setBmdcNumber] = useState('');
   const [specialization, setSpecialization] = useState('Emergency Medicine');
   const [stationId, setStationId] = useState('');
-  const [radioChannel, setRadioChannel] = useState('MED-CH1');
   const [phoneExt, setPhoneExt] = useState('');
   const [isStationLead, setIsStationLead] = useState(false);
 
@@ -75,7 +74,7 @@ export function DoctorManagementPage() {
           bmdcNumber,
           specialization,
           stationId: stationId || null,
-          radioChannel: radioChannel || null,
+          radioChannel: null,
           phoneExt: phoneExt || null,
           isStationLead,
         },
@@ -121,7 +120,7 @@ export function DoctorManagementPage() {
               className="flex items-center gap-1.5 px-4 py-2.5 bg-primary hover:bg-primary-hover text-on-primary rounded-xl font-sans text-[13px] font-semibold transition-all shadow-sm"
             >
               <UserPlus className="w-4 h-4 text-white" />
-              <span>Register Physician</span>
+              <span>Add Doctor</span>
             </button>
           )
         }
@@ -154,7 +153,7 @@ export function DoctorManagementPage() {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search physician name, BMDC #, specialization..."
+            placeholder="Search doctor name, ID, or specialty..."
             className="w-full pl-10 pr-3.5 py-2.5 bg-surface-container-low rounded-xl font-sans text-[13px] border border-outline-variant/60 outline-none focus:ring-2 focus:ring-primary/20"
           />
         </div>
@@ -174,10 +173,10 @@ export function DoctorManagementPage() {
           <table className="w-full text-left font-sans text-[13px] min-w-[820px]">
             <thead>
               <tr className="bg-surface-container-low/70 text-on-surface-variant font-sans text-[11px] uppercase tracking-wider font-semibold">
-                <th className="py-3 px-4">Physician</th>
+                <th className="py-3 px-4">Doctor</th>
                 <th className="py-3 px-3">Specialization</th>
-                <th className="py-3 px-3">Station Post</th>
-                <th className="py-3 px-3">Radio / Ext</th>
+                <th className="py-3 px-3">Medical Booth</th>
+                <th className="py-3 px-3">Contact No.</th>
                 <th className="py-3 px-3">Cases</th>
                 <th className="py-3 px-3">Duty Status</th>
                 {canUpdate && <th className="py-3 px-4 text-right">Quick Update</th>}
@@ -187,7 +186,7 @@ export function DoctorManagementPage() {
               {isLoading ? (
                 <tr>
                   <td colSpan={7} className="p-6 text-center text-outline">
-                    Loading roster...
+                    Loading doctors...
                   </td>
                 </tr>
               ) : (
@@ -224,7 +223,7 @@ export function DoctorManagementPage() {
                           <option value="">Unassigned</option>
                           {fieldStations.map((s) => (
                             <option key={s.id} value={s.id}>
-                              {s.code} — {s.name}
+                              {s.name}
                             </option>
                           ))}
                         </GlassSelect>
@@ -232,8 +231,8 @@ export function DoctorManagementPage() {
                         doc.station?.name ?? 'Unassigned'
                       )}
                     </td>
-                    <td className="py-3 px-3 font-mono text-secondary">
-                      {doc.radioChannel ?? '—'} {doc.phoneExt ? `/ ${doc.phoneExt}` : ''}
+                    <td className="py-3 px-3 text-secondary whitespace-nowrap">
+                      {doc.phoneExt ?? doc.radioChannel ?? '—'}
                     </td>
                     <td className="py-3 px-3 font-mono font-semibold">
                       {doc._count.leadIncidents}
@@ -302,27 +301,19 @@ export function DoctorManagementPage() {
             onChange={(e) => setStationId(e.target.value)}
             className="w-full"
           >
-            <option value="">-- Assign Station (Optional) --</option>
+            <option value="">-- Select Medical Booth (Optional) --</option>
             {fieldStations.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.code} — {s.name}
+                {s.name}
               </option>
             ))}
           </GlassSelect>
-          <div className="grid grid-cols-2 gap-2">
-            <input
-              placeholder="Radio Channel (MED-CH1)"
-              value={radioChannel}
-              onChange={(e) => setRadioChannel(e.target.value)}
-              className="px-3 py-2 rounded border border-outline-variant/50 bg-surface-container-low"
-            />
-            <input
-              placeholder="Phone Ext (e.g., 408)"
-              value={phoneExt}
-              onChange={(e) => setPhoneExt(e.target.value)}
-              className="px-3 py-2 rounded border border-outline-variant/50 bg-surface-container-low"
-            />
-          </div>
+          <input
+            placeholder="Contact Phone Number (e.g., +880 17XX-XXXXXX)"
+            value={phoneExt}
+            onChange={(e) => setPhoneExt(e.target.value)}
+            className="px-3 py-2 rounded border border-outline-variant/50 bg-surface-container-low"
+          />
           <label className="flex items-center gap-2 font-body-sm text-body-sm">
             <input
               type="checkbox"
@@ -330,14 +321,14 @@ export function DoctorManagementPage() {
               onChange={(e) => setIsStationLead(e.target.checked)}
               className="accent-primary"
             />
-            <span>Designate as Station Lead Doctor</span>
+            <span>Make Booth Leader</span>
           </label>
           <button
             type="submit"
             disabled={createMutation.isPending}
             className="mt-2 py-2.5 bg-primary text-on-primary rounded font-label-md text-label-md font-semibold"
           >
-            {createMutation.isPending ? 'Saving...' : 'Save Physician'}
+            {createMutation.isPending ? 'Saving...' : 'Save Doctor'}
           </button>
         </form>
       </Modal>

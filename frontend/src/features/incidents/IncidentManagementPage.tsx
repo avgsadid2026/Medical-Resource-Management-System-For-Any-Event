@@ -141,13 +141,13 @@ export function IncidentManagementPage() {
         breadcrumbs={['Main', 'Incidents']}
         title={
           isVolunteer
-            ? 'My Campus Incident Reports'
-            : 'Medical Incident Management & Clinical Triage'
+            ? 'My Incident Reports'
+            : 'Medical Incidents'
         }
         subtitle={
           isVolunteer
-            ? 'Submit new field incidents and track non-sensitive response status.'
-            : 'Manage field triage intake, clinical assessments, hospital transfer dispatch, and discharge workflows.'
+            ? 'Report a medical problem quickly and check its status.'
+            : 'View, add, and update medical cases, hospital transfers, and patient discharges.'
         }
         actions={
           <button
@@ -159,7 +159,7 @@ export function IncidentManagementPage() {
             className="flex items-center gap-1.5 px-4 py-2.5 bg-primary hover:bg-primary-hover text-on-primary rounded-xl font-sans text-[13px] font-semibold transition-all shadow-sm"
           >
             <Plus className="w-4 h-4 text-white" />
-            <span>{isVolunteer ? 'Report Incident' : 'Log New Incident'}</span>
+            <span>{isVolunteer ? 'Report Incident' : 'Add Incident'}</span>
           </button>
         }
       />
@@ -208,9 +208,7 @@ export function IncidentManagementPage() {
           >
             <option value="ALL">All Statuses</option>
             <option value="REPORTED">Reported</option>
-            <option value="TRIAGE">Triage</option>
             <option value="OBSERVATION">Observation</option>
-            <option value="ESCALATED">Escalated</option>
             <option value="DISCHARGED">Discharged</option>
           </GlassSelect>
           <GlassSelect
@@ -218,10 +216,9 @@ export function IncidentManagementPage() {
             onChange={(e) => setPriorityFilter(e.target.value)}
           >
             <option value="ALL">All Priorities</option>
-            <option value="P1_IMMEDIATE">P1 Critical</option>
-            <option value="P2_URGENT">P2 Urgent</option>
-            <option value="P3_MINOR">P3 Minor</option>
-            <option value="UNTRIAGED">Untriaged</option>
+            <option value="P1_IMMEDIATE">Critical</option>
+            <option value="P2_URGENT">Urgent</option>
+            <option value="P3_MINOR">Minor</option>
           </GlassSelect>
         </div>
       </div>
@@ -249,11 +246,11 @@ export function IncidentManagementPage() {
                   </td>
                 </tr>
               ) : (
-                incidents.map((inc) => (
+                incidents.map((inc, idx) => (
                   <tr key={inc.id} className="hover:bg-surface-container-low/50">
-                    <td className="py-3 px-4">
-                      <div className="font-semibold text-primary">{inc.incidentCode}</div>
-                      <div className="font-label-sm text-label-sm text-outline font-mono">
+                    <td className="py-3 px-4 whitespace-nowrap">
+                      <div className="font-bold text-primary text-[14px]">#{idx + 1}</div>
+                      <div className="font-label-sm text-label-sm text-outline">
                         {new Date(inc.admittedAt).toLocaleTimeString([], {
                           hour: '2-digit',
                           minute: '2-digit',
@@ -269,9 +266,6 @@ export function IncidentManagementPage() {
                               className="font-semibold text-primary hover:underline block"
                             >
                               {inc.patient.fullName}
-                              <span className="block font-label-sm text-label-sm text-outline font-mono">
-                                {inc.patient.recordCode}
-                              </span>
                             </Link>
                           ) : (
                             <span className="font-mono text-secondary">
@@ -279,7 +273,7 @@ export function IncidentManagementPage() {
                             </span>
                           )
                         ) : (
-                          <span className="text-outline italic">Unlinked</span>
+                          <span className="text-outline italic">No Patient</span>
                         )}
                       </td>
                     )}
@@ -312,7 +306,7 @@ export function IncidentManagementPage() {
                               to={`/patients/${inc.patient.id}`}
                               className="px-3 py-1.5 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-primary font-sans text-[12px] font-semibold transition-colors"
                             >
-                              Vitals / EHR
+                              Patient Record
                             </Link>
                           )}
                           <Link
@@ -369,17 +363,16 @@ export function IncidentManagementPage() {
               </div>
               <div>
                 <label className="block font-sans text-[11px] uppercase tracking-wider text-outline font-semibold mb-1">
-                  Triage Priority
+                  Priority
                 </label>
                 <GlassSelect
                   value={triagePriority}
                   onChange={(e) => setTriagePriority(e.target.value)}
                   className="w-full"
                 >
-                  <option value="P1_IMMEDIATE">P1 Immediate (Critical)</option>
-                  <option value="P2_URGENT">P2 Urgent</option>
-                  <option value="P3_MINOR">P3 Minor</option>
-                  <option value="UNTRIAGED">Untriaged</option>
+                  <option value="P1_IMMEDIATE">Critical</option>
+                  <option value="P2_URGENT">Urgent</option>
+                  <option value="P3_MINOR">Minor</option>
                 </GlassSelect>
               </div>
             </div>
@@ -439,7 +432,7 @@ export function IncidentManagementPage() {
 
           <div>
             <label className="block font-sans text-[11px] uppercase tracking-wider text-outline font-semibold mb-1">
-              Chief Complaint / Situation
+              What Happened / Symptoms
             </label>
             <textarea
               required

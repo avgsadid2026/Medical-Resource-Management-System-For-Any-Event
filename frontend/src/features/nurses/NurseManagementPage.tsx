@@ -117,7 +117,7 @@ export function NurseManagementPage() {
               className="flex items-center gap-1.5 px-4 py-2.5 bg-primary hover:bg-primary-hover text-on-primary rounded-xl font-sans text-[13px] font-semibold transition-all shadow-sm"
             >
               <UserPlus className="w-4 h-4 text-white" />
-              <span>Register Nurse</span>
+              <span>Add Nurse</span>
             </button>
           )
         }
@@ -150,7 +150,7 @@ export function NurseManagementPage() {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search nurse name, BNMC #, specialty, callsign..."
+            placeholder="Search nurse name, ID, or specialty..."
             className="w-full pl-10 pr-3.5 py-2.5 bg-surface-container-low rounded-xl font-sans text-[13px] border border-outline-variant/60 outline-none focus:ring-2 focus:ring-primary/20"
           />
         </div>
@@ -163,8 +163,8 @@ export function NurseManagementPage() {
               <tr className="bg-surface-container-low/70 text-on-surface-variant font-sans text-[11px] uppercase tracking-wider font-semibold">
                 <th className="py-3 px-4">Nurse Profile</th>
                 <th className="py-3 px-3.5">Specialty</th>
-                <th className="py-3 px-3">Assigned Station</th>
-                <th className="py-3 px-3">VHF Radio</th>
+                <th className="py-3 px-3">Medical Booth</th>
+                <th className="py-3 px-3">Contact No.</th>
                 <th className="py-3 px-3">Status</th>
                 {canUpdate && <th className="py-3 px-4 text-right">Update Status</th>}
               </tr>
@@ -210,7 +210,7 @@ export function NurseManagementPage() {
                           <option value="">Unassigned</option>
                           {fieldStations.map((s) => (
                             <option key={s.id} value={s.id}>
-                              {s.code} — {s.name}
+                              {s.name}
                             </option>
                           ))}
                         </GlassSelect>
@@ -273,7 +273,7 @@ export function NurseManagementPage() {
               className="px-3 py-2 rounded border border-outline-variant/50 bg-surface-container-low"
             />
             <input
-              placeholder="VHF Callsign (e.g., RN-07)"
+              placeholder="Contact Phone Number (e.g., +880 18XX-XXXXXX)"
               value={vhfCallsign}
               onChange={(e) => setVhfCallsign(e.target.value)}
               className="px-3 py-2 rounded border border-outline-variant/50 bg-surface-container-low"
@@ -281,7 +281,7 @@ export function NurseManagementPage() {
           </div>
           <input
             required
-            placeholder="Clinical Specialty"
+            placeholder="Specialty"
             value={specialty}
             onChange={(e) => setSpecialty(e.target.value)}
             className="px-3 py-2 rounded border border-outline-variant/50 bg-surface-container-low"

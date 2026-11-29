@@ -1,7 +1,50 @@
 import type { ApiMeta, AuthUser, UserRole } from '@/types/emrms';
+import { doc, onSnapshot, setDoc } from 'firebase/firestore';
+import { firebaseDb, isFirebaseConfigured } from '@/lib/firebase';
 
-const STORAGE_KEY = 'medijigs_cloud_demo_db_v5';
-const SESSION_USER_KEY = 'medijigs_cloud_session_user_v5';
+const STORAGE_KEY = 'medijigs_cloud_demo_db_v7';
+const SESSION_USER_KEY = 'medijigs_cloud_session_user_v7';
+const FIRESTORE_COLLECTION = 'medijigs';
+const FIRESTORE_DOC_ID = 'shared_state_v7';
+
+let firestoreSyncStarted = false;
+let firestoreSyncInitialized = false;
+
+function ensureFirestoreSync() {
+  if (firestoreSyncStarted || !isFirebaseConfigured || !firebaseDb) return;
+  firestoreSyncStarted = true;
+  try {
+    const stateRef = doc(firebaseDb, FIRESTORE_COLLECTION, FIRESTORE_DOC_ID);
+    onSnapshot(
+      stateRef,
+      (snap) => {
+        firestoreSyncInitialized = true;
+        if (snap.exists()) {
+          const data = snap.data() as { payload?: string };
+          if (typeof data.payload === 'string' && data.payload.length > 10) {
+            try {
+              localStorage.setItem(STORAGE_KEY, data.payload);
+            } catch {
+              // ignore storage quota errors
+            }
+          }
+        } else {
+          // First-time seed into Firestore
+          const initial = loadDbLocalOnly();
+          void setDoc(stateRef, {
+            payload: JSON.stringify(initial),
+            updatedAt: new Date().toISOString(),
+          }).catch(() => {});
+        }
+      },
+      () => {
+        // Gracefully stay on local cache if offline or rules restrict access
+      }
+    );
+  } catch {
+    // ignore
+  }
+}
 
 const DEFAULT_ROLE_PASSWORDS: Record<string, string> = {
   'admin@baust-demo.edu.bd': 'Admin@Medijigs#2026',
@@ -278,27 +321,54 @@ function buildInitialDemoDb(): DemoDb {
     stations: [
       {
         id: 'st-alpha',
-        code: 'ST-ALPHA',
-        name: 'Alpha Triage Tent (Main Stage)',
-        sector: 'North Sector',
+        code: 'Ground Floor',
+        name: 'Ground Floor — Near Main Stairs',
+        sector: 'BAUST Academic Building',
         stationType: 'FIELD_POST',
         capacity: 8,
         status: 'OPERATIONAL',
       },
       {
         id: 'st-bravo',
-        code: 'ST-BRAVO',
-        name: 'Bravo Field Post (Sports Arena)',
-        sector: 'East Sector',
+        code: '1st Floor',
+        name: '1st Floor — Near Lift',
+        sector: 'BAUST Academic Building',
         stationType: 'FIELD_POST',
         capacity: 6,
-        status: 'HIGH_LOAD',
+        status: 'OPERATIONAL',
       },
       {
         id: 'st-charlie',
-        code: 'ST-CHARLIE',
-        name: 'Charlie Hydration & First Aid',
-        sector: 'South Gate',
+        code: '2nd Floor',
+        name: '2nd Floor — Near Stairs',
+        sector: 'BAUST Academic Building',
+        stationType: 'FIELD_POST',
+        capacity: 6,
+        status: 'OPERATIONAL',
+      },
+      {
+        id: 'st-floor3',
+        code: '3rd Floor',
+        name: '3rd Floor — Near Lift',
+        sector: 'BAUST Academic Building',
+        stationType: 'FIELD_POST',
+        capacity: 6,
+        status: 'OPERATIONAL',
+      },
+      {
+        id: 'st-floor4',
+        code: '4th Floor',
+        name: '4th Floor — Near Stairs',
+        sector: 'BAUST Academic Building',
+        stationType: 'FIELD_POST',
+        capacity: 6,
+        status: 'OPERATIONAL',
+      },
+      {
+        id: 'st-floor5',
+        code: '5th Floor',
+        name: '5th Floor — Near Lift',
+        sector: 'BAUST Academic Building',
         stationType: 'FIELD_POST',
         capacity: 6,
         status: 'OPERATIONAL',
@@ -311,8 +381,8 @@ function buildInitialDemoDb(): DemoDb {
         fullName: 'Dr. Tariqul Hasan',
         specialization: 'Emergency & Critical Care',
         isStationLead: true,
-        radioChannel: 'MED-CH1',
-        phoneExt: '4101',
+        radioChannel: null,
+        phoneExt: '+880 1711-340101',
         dutyStatus: 'ON_DUTY',
         stationId: 'st-alpha',
       },
@@ -322,8 +392,8 @@ function buildInitialDemoDb(): DemoDb {
         fullName: 'Dr. Nusrat Jahan',
         specialization: 'Trauma & Sports Medicine',
         isStationLead: true,
-        radioChannel: 'MED-CH2',
-        phoneExt: '4102',
+        radioChannel: null,
+        phoneExt: '+880 1712-340102',
         dutyStatus: 'ON_DUTY',
         stationId: 'st-bravo',
       },
@@ -333,8 +403,8 @@ function buildInitialDemoDb(): DemoDb {
         fullName: 'Dr. Mahmudul Karim',
         specialization: 'Internal Medicine',
         isStationLead: false,
-        radioChannel: 'MED-CH1',
-        phoneExt: '4103',
+        radioChannel: null,
+        phoneExt: '+880 1715-340103',
         dutyStatus: 'ON_DUTY',
         stationId: 'st-charlie',
       },
@@ -344,8 +414,8 @@ function buildInitialDemoDb(): DemoDb {
         id: 'nrs-1',
         bnmcNumber: 'RN-30411',
         fullName: 'Farzana Yasmin, RN',
-        specialty: 'Acute Triage & Vitals',
-        vhfCallsign: 'RN-ALPHA-1',
+        specialty: 'First Aid & Health Checks',
+        vhfCallsign: '+880 1814-520201',
         isRapidResponder: true,
         dutyStatus: 'ON_DUTY',
         stationId: 'st-alpha',
@@ -354,8 +424,8 @@ function buildInitialDemoDb(): DemoDb {
         id: 'nrs-2',
         bnmcNumber: 'RN-31892',
         fullName: 'Tanvir Ahmed, RN',
-        specialty: 'Field Rapid Response',
-        vhfCallsign: 'RN-BRAVO-1',
+        specialty: 'Quick Emergency Care',
+        vhfCallsign: '+880 1817-520202',
         isRapidResponder: true,
         dutyStatus: 'ON_DUTY',
         stationId: 'st-bravo',
@@ -364,8 +434,8 @@ function buildInitialDemoDb(): DemoDb {
         id: 'nrs-3',
         bnmcNumber: 'RN-32510',
         fullName: 'Mehnaz Tabassum, RN',
-        specialty: 'IV & Hydration Care',
-        vhfCallsign: 'RN-CHARLIE-1',
+        specialty: 'Saline & Hydration Care',
+        vhfCallsign: '+880 1911-520203',
         isRapidResponder: false,
         dutyStatus: 'ON_DUTY',
         stationId: 'st-charlie',
@@ -614,64 +684,169 @@ function buildInitialDemoDb(): DemoDb {
     medicines: [
       {
         id: 'med-1',
-        skuCode: 'MED-ORS-01',
-        name: 'Oral Rehydration Salts (ORS Sachet)',
-        genericName: 'Glucose + Electrolytes WHO Formula',
-        category: 'Hydration & Electrolytes',
-        storageRequirement: 'Cool dry place < 30°C',
+        skuCode: 'MED-01',
+        name: 'Napa (Paracetamol 500mg)',
+        genericName: 'Fever & Headache Relief',
+        category: 'Fever & Pain',
+        storageRequirement: 'Cool dry place',
         isControlled: false,
-        unitLabel: 'sachets',
-        minParLevel: 40,
+        unitLabel: 'tablets',
+        minParLevel: 50,
         batches: [
           {
             id: 'bat-1',
-            batchNumber: 'B-ORS-2026A',
-            quantity: 110,
-            maxQuantity: 150,
-            expiryDate: '2027-08-30',
-            station: { id: 'st-alpha', code: 'ST-ALPHA', name: 'Alpha Triage Tent' },
+            batchNumber: 'B-NAPA-2026',
+            quantity: 160,
+            maxQuantity: 200,
+            expiryDate: '2027-10-30',
+            station: { id: 'st-alpha', code: 'Ground Floor', name: 'Ground Floor — Near Main Stairs' },
           },
         ],
       },
       {
         id: 'med-2',
-        skuCode: 'MED-NS-500',
-        name: 'Normal Saline 0.9% IV (500mL)',
-        genericName: 'Sodium Chloride 0.9% Intravenous Infusion',
-        category: 'IV Fluids',
-        storageRequirement: 'Ambient < 25°C',
+        skuCode: 'MED-02',
+        name: 'Orsaline-N (ORS Packet)',
+        genericName: 'Dehydration & Weakness',
+        category: 'Hydration',
+        storageRequirement: 'Cool dry place',
         isControlled: false,
-        unitLabel: 'bags',
-        minParLevel: 25,
+        unitLabel: 'packets',
+        minParLevel: 40,
         batches: [
           {
             id: 'bat-2',
-            batchNumber: 'B-NS-2026B',
-            quantity: 18,
-            maxQuantity: 60,
-            expiryDate: '2027-05-15',
-            station: { id: 'st-alpha', code: 'ST-ALPHA', name: 'Alpha Triage Tent' },
+            batchNumber: 'B-ORS-2026',
+            quantity: 110,
+            maxQuantity: 150,
+            expiryDate: '2027-08-30',
+            station: { id: 'st-alpha', code: 'Ground Floor', name: 'Ground Floor — Near Main Stairs' },
           },
         ],
       },
       {
         id: 'med-3',
-        skuCode: 'MED-EPI-01',
-        name: 'Epinephrine Auto-Injector 0.3mg',
-        genericName: 'Adrenaline Intramuscular Injection',
-        category: 'Emergency Anaphylaxis',
-        storageRequirement: 'Protected 20–25°C (Do not refrigerate)',
-        isControlled: true,
-        unitLabel: 'pens',
-        minParLevel: 10,
+        skuCode: 'MED-03',
+        name: 'Seclo 20mg (Omeprazole)',
+        genericName: 'Gastric & Acidity Relief',
+        category: 'Stomach Care',
+        storageRequirement: 'Room temperature',
+        isControlled: false,
+        unitLabel: 'capsules',
+        minParLevel: 30,
         batches: [
           {
             id: 'bat-3',
-            batchNumber: 'B-EPI-901',
+            batchNumber: 'B-SEC-2026',
+            quantity: 85,
+            maxQuantity: 100,
+            expiryDate: '2027-09-15',
+            station: { id: 'st-bravo', code: '1st Floor', name: '1st Floor — Near Lift' },
+          },
+        ],
+      },
+      {
+        id: 'med-4',
+        skuCode: 'MED-04',
+        name: 'Fexo 120mg (Fexofenadine)',
+        genericName: 'Allergy, Dust & Sneezing',
+        category: 'Allergy Care',
+        storageRequirement: 'Cool dry place',
+        isControlled: false,
+        unitLabel: 'tablets',
+        minParLevel: 25,
+        batches: [
+          {
+            id: 'bat-4',
+            batchNumber: 'B-FEX-2026',
+            quantity: 60,
+            maxQuantity: 80,
+            expiryDate: '2027-11-20',
+            station: { id: 'st-bravo', code: '1st Floor', name: '1st Floor — Near Lift' },
+          },
+        ],
+      },
+      {
+        id: 'med-5',
+        skuCode: 'MED-05',
+        name: 'Savlon Antiseptic & Band-Aid Pack',
+        genericName: 'Cuts, Scrapes & Minor Wounds',
+        category: 'First Aid',
+        storageRequirement: 'Room temperature',
+        isControlled: false,
+        unitLabel: 'packs',
+        minParLevel: 30,
+        batches: [
+          {
+            id: 'bat-5',
+            batchNumber: 'B-FA-2026',
+            quantity: 75,
+            maxQuantity: 100,
+            expiryDate: '2028-01-10',
+            station: { id: 'st-charlie', code: '2nd Floor', name: '2nd Floor — Near Stairs' },
+          },
+        ],
+      },
+      {
+        id: 'med-6',
+        skuCode: 'MED-06',
+        name: 'Pain Relief Spray (Moov / Volini)',
+        genericName: 'Sprains & Muscle Pain',
+        category: 'Sports & Injury',
+        storageRequirement: 'Keep away from heat',
+        isControlled: false,
+        unitLabel: 'sprays',
+        minParLevel: 15,
+        batches: [
+          {
+            id: 'bat-6',
+            batchNumber: 'B-SPR-2026',
+            quantity: 10,
+            maxQuantity: 30,
+            expiryDate: '2027-06-30',
+            station: { id: 'st-charlie', code: '2nd Floor', name: '2nd Floor — Near Stairs' },
+          },
+        ],
+      },
+      {
+        id: 'med-7',
+        skuCode: 'MED-07',
+        name: 'Salbutamol Inhaler (Asthma)',
+        genericName: 'Quick Breathing Relief',
+        category: 'Breathing Care',
+        storageRequirement: 'Room temperature',
+        isControlled: true,
+        unitLabel: 'inhalers',
+        minParLevel: 8,
+        batches: [
+          {
+            id: 'bat-7',
+            batchNumber: 'B-INH-2026',
             quantity: 12,
             maxQuantity: 20,
-            expiryDate: '2027-11-01',
-            station: { id: 'st-bravo', code: 'ST-BRAVO', name: 'Bravo Field Post' },
+            expiryDate: '2027-12-01',
+            station: { id: 'st-alpha', code: 'Ground Floor', name: 'Ground Floor — Near Main Stairs' },
+          },
+        ],
+      },
+      {
+        id: 'med-8',
+        skuCode: 'MED-08',
+        name: 'Normal Saline 0.9% (500mL)',
+        genericName: 'Severe Dehydration & Fainting',
+        category: 'Emergency Fluid',
+        storageRequirement: 'Cool place < 25°C',
+        isControlled: false,
+        unitLabel: 'bags',
+        minParLevel: 20,
+        batches: [
+          {
+            id: 'bat-8',
+            batchNumber: 'B-NS-2026',
+            quantity: 16,
+            maxQuantity: 50,
+            expiryDate: '2027-05-15',
+            station: { id: 'st-alpha', code: 'Ground Floor', name: 'Ground Floor — Near Main Stairs' },
           },
         ],
       },
@@ -869,7 +1044,7 @@ function buildInitialDemoDb(): DemoDb {
   };
 }
 
-function loadDb(): DemoDb {
+function loadDbLocalOnly(): DemoDb {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) return JSON.parse(raw) as DemoDb;
@@ -877,15 +1052,34 @@ function loadDb(): DemoDb {
     // ignore
   }
   const initial = buildInitialDemoDb();
-  saveDb(initial);
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+  } catch {
+    // ignore
+  }
   return initial;
 }
 
+function loadDb(): DemoDb {
+  ensureFirestoreSync();
+  return loadDbLocalOnly();
+}
+
 function saveDb(db: DemoDb) {
+  const serialized = JSON.stringify(db);
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    localStorage.setItem(STORAGE_KEY, serialized);
   } catch {
     // ignore
+  }
+  if (isFirebaseConfigured && firebaseDb && firestoreSyncInitialized) {
+    const stateRef = doc(firebaseDb, FIRESTORE_COLLECTION, FIRESTORE_DOC_ID);
+    void setDoc(stateRef, {
+      payload: serialized,
+      updatedAt: new Date().toISOString(),
+    }).catch(() => {
+      // ignore offline write errors
+    });
   }
 }
 

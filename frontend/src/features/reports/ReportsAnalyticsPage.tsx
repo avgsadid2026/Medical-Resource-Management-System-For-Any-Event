@@ -99,7 +99,7 @@ export function ReportsAnalyticsPage() {
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-outline-variant/60 bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-sans text-[12.5px] font-semibold transition-colors shadow-xs"
               >
                 <FileCheck className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                Export Audit CSV
+                Export Activity CSV
               </a>
             )}
             <button
@@ -164,7 +164,7 @@ export function ReportsAnalyticsPage() {
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h2 className="font-headline text-[17px] font-bold text-on-surface">
-                  Triage Acuity Breakdown
+                  Priority Breakdown
                 </h2>
                 <p className="font-sans text-[12.5px] text-on-surface-variant mt-0.5">
                   Priority distribution across all recorded event incidents
@@ -177,7 +177,7 @@ export function ReportsAnalyticsPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
               <div className="p-4 rounded-2xl border border-error/30 bg-error-container/20">
                 <div className="font-sans text-[11px] uppercase tracking-wider text-error font-bold">
-                  P1 Immediate (Critical)
+                  Critical
                 </div>
                 <div className="font-headline text-[28px] font-bold text-error tabular-metrics mt-1">
                   {data.triageDistribution.P1_IMMEDIATE}
@@ -188,18 +188,18 @@ export function ReportsAnalyticsPage() {
               </div>
               <div className="p-4 rounded-2xl border border-amber-300/80 bg-amber-50/80">
                 <div className="font-sans text-[11px] uppercase tracking-wider text-amber-900 font-bold">
-                  P2 Urgent
+                  Urgent
                 </div>
                 <div className="font-headline text-[28px] font-bold text-amber-900 tabular-metrics mt-1">
                   {data.triageDistribution.P2_URGENT}
                 </div>
                 <div className="font-sans text-[11.5px] text-amber-900/80 mt-1">
-                  Prompt physician intervention
+                  Needs quick doctor checkup
                 </div>
               </div>
               <div className="p-4 rounded-2xl border border-emerald-300/80 bg-emerald-50/80">
                 <div className="font-sans text-[11px] uppercase tracking-wider text-emerald-900 font-bold">
-                  P3 Minor
+                  Minor
                 </div>
                 <div className="font-headline text-[28px] font-bold text-emerald-900 tabular-metrics mt-1">
                   {data.triageDistribution.P3_MINOR}
@@ -210,13 +210,13 @@ export function ReportsAnalyticsPage() {
               </div>
               <div className="p-4 rounded-2xl border border-outline-variant/60 bg-surface-container-low">
                 <div className="font-sans text-[11px] uppercase tracking-wider text-on-surface-variant font-bold">
-                  Untriaged Queue
+                  Pending Review
                 </div>
                 <div className="font-headline text-[28px] font-bold text-on-surface tabular-metrics mt-1">
                   {data.triageDistribution.UNTRIAGED}
                 </div>
                 <div className="font-sans text-[11.5px] text-on-surface-variant mt-1">
-                  Awaiting clinical triage
+                  Waiting for checkup
                 </div>
               </div>
             </div>
@@ -232,7 +232,7 @@ export function ReportsAnalyticsPage() {
                     Hourly Incident Surge (08:00 – 20:00)
                   </h2>
                   <p className="font-sans text-[12.5px] text-on-surface-variant mt-0.5">
-                    Case intake velocity by hour of admission
+                    Cases per hour today
                   </p>
                 </div>
                 <span className="font-sans text-[11px] text-primary uppercase font-bold bg-primary-container px-2.5 py-1 rounded-lg">
@@ -354,10 +354,10 @@ export function ReportsAnalyticsPage() {
             <div className="px-5 py-4 border-b border-outline-variant/40 bg-surface-container-low/60 flex items-center justify-between">
               <div>
                 <h2 className="font-headline text-[17px] font-bold text-on-surface">
-                  Station Operational Performance Matrix
+                  Medical Booths Summary
                 </h2>
                 <p className="font-sans text-[12.5px] text-on-surface-variant mt-0.5">
-                  Field post case intake, staffing ratios, and live bed occupancy
+                  Cases, staff count, and bed usage at each booth
                 </p>
               </div>
               <span className="font-sans text-[11px] uppercase tracking-wider text-outline font-bold bg-surface-container-low px-2.5 py-1 rounded-lg border border-outline-variant/40">
@@ -369,7 +369,7 @@ export function ReportsAnalyticsPage() {
                 <thead>
                   <tr className="border-b border-outline-variant/30 bg-surface-container-low/30 font-sans text-[11px] uppercase tracking-wider text-outline font-semibold">
                     <th className="py-3 px-4">Station</th>
-                    <th className="py-3 px-4">Total Intake</th>
+                    <th className="py-3 px-4">Total Cases</th>
                     <th className="py-3 px-4">Doctors</th>
                     <th className="py-3 px-4">Nurses</th>
                     <th className="py-3 px-4">Bed Utilization</th>

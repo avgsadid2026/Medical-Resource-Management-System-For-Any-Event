@@ -308,7 +308,7 @@ export function SystemSettingsPage() {
               </div>
               <div>
                 <label className="block font-label-sm text-label-sm uppercase text-on-surface-variant font-semibold mb-1">
-                  Ambient °C
+                  Weather (°C)
                 </label>
                 <input
                   type="number"
@@ -321,7 +321,7 @@ export function SystemSettingsPage() {
             </div>
             <div>
               <label className="block font-label-sm text-label-sm uppercase text-on-surface-variant font-semibold mb-1">
-                Campus Health Advisory
+                Health Notice
               </label>
               <input
                 type="text"
@@ -357,7 +357,7 @@ export function SystemSettingsPage() {
             <div className="space-y-3">
               <div>
                 <label className="block font-label-sm text-label-sm uppercase text-error font-bold mb-1">
-                  P1 Immediate (Critical) Target Seconds
+                  Critical Target Seconds
                 </label>
                 <input
                   type="number"
@@ -369,7 +369,7 @@ export function SystemSettingsPage() {
               </div>
               <div>
                 <label className="block font-label-sm text-label-sm uppercase text-amber-900 font-bold mb-1">
-                  P2 Urgent Target Seconds
+                  Urgent Target Seconds
                 </label>
                 <input
                   type="number"
@@ -381,7 +381,7 @@ export function SystemSettingsPage() {
               </div>
               <div>
                 <label className="block font-label-sm text-label-sm uppercase text-emerald-900 font-bold mb-1">
-                  P3 Minor Target Seconds
+                  Minor Target Seconds
                 </label>
                 <input
                   type="number"

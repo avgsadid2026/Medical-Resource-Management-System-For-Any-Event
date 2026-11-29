@@ -221,7 +221,7 @@ export function MedicineInventoryPage() {
                 className="px-4 py-2.5 bg-surface-container-low hover:bg-surface-container-high text-primary border border-outline-variant/60 rounded-xl font-sans text-[13px] font-semibold flex items-center gap-1.5 transition-colors shadow-xs"
               >
                 <Syringe className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <span>Dispense Medicine</span>
+                <span>Give Medicine</span>
               </button>
             )}
             {canManageStock && (
@@ -237,7 +237,7 @@ export function MedicineInventoryPage() {
                   className="px-4 py-2.5 bg-surface-container-lowest border border-outline-variant/60 hover:bg-surface-container-low text-on-surface rounded-xl font-sans text-[13px] font-semibold flex items-center gap-1.5 transition-colors shadow-xs"
                 >
                   <PlusSquare className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                  <span>Restock Batch</span>
+                  <span>Add Stock</span>
                 </button>
                 <button
                   type="button"
@@ -247,7 +247,7 @@ export function MedicineInventoryPage() {
                   }}
                   className="px-4 py-2.5 bg-primary hover:bg-primary-hover text-on-primary rounded-xl font-sans text-[13px] font-semibold shadow-sm transition-all"
                 >
-                  + Add SKU
+                  + Add Medicine
                 </button>
               </>
             )}
@@ -283,7 +283,7 @@ export function MedicineInventoryPage() {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search medication name, generic form, or SKU..."
+            placeholder="Search medicine name or code..."
             className="w-full pl-10 pr-3.5 py-2.5 bg-surface-container-low rounded-xl font-sans text-[13px] border border-outline-variant/60 outline-none focus:ring-2 focus:ring-primary/20"
           />
         </div>
@@ -294,7 +294,7 @@ export function MedicineInventoryPage() {
           <table className="w-full text-left font-sans text-[13px] min-w-[860px]">
             <thead>
               <tr className="bg-surface-container-low/70 text-on-surface-variant font-sans text-[11px] uppercase tracking-wider font-semibold">
-                <th className="py-3 px-4">Medication &amp; SKU</th>
+                <th className="py-3 px-4">Medicine</th>
                 <th className="py-3 px-3.5">Category</th>
                 <th className="py-3 px-3">Total Stock</th>
                 <th className="py-3 px-3">Status</th>
@@ -306,7 +306,7 @@ export function MedicineInventoryPage() {
               {isLoading ? (
                 <tr>
                   <td colSpan={6} className="p-6 text-center text-outline">
-                    Loading formulary...
+                    Loading medicines...
                   </td>
                 </tr>
               ) : (
@@ -378,7 +378,7 @@ export function MedicineInventoryPage() {
           <div className="grid grid-cols-2 gap-2">
             <input
               required
-              placeholder="SKU Code (e.g., MED-IBU-400)"
+              placeholder="Medicine Code (e.g., MED-400)"
               value={skuCode}
               onChange={(e) => setSkuCode(e.target.value)}
               className="px-3 py-2 rounded border border-outline-variant/50 bg-surface-container-low"
@@ -417,7 +417,7 @@ export function MedicineInventoryPage() {
               required
               type="number"
               min={0}
-              placeholder="Min Par Level"
+              placeholder="Minimum Stock Alert"
               value={minParLevel}
               onChange={(e) => setMinParLevel(e.target.value)}
               className="px-3 py-2 rounded border border-outline-variant/50 bg-surface-container-low"
@@ -437,14 +437,14 @@ export function MedicineInventoryPage() {
               onChange={(e) => setIsControlled(e.target.checked)}
               className="accent-primary"
             />
-            <span>Controlled Medicine (requires second staff verifier to dispense)</span>
+            <span>Special Medicine (needs a second staff member to confirm)</span>
           </label>
           <button
             type="submit"
             disabled={createSkuMutation.isPending}
             className="mt-2 py-2.5 bg-primary text-on-primary rounded font-label-md text-label-md font-semibold"
           >
-            {createSkuMutation.isPending ? 'Saving...' : 'Create SKU'}
+            {createSkuMutation.isPending ? 'Saving...' : 'Save Medicine'}
           </button>
         </form>
       </Modal>
@@ -512,7 +512,7 @@ export function MedicineInventoryPage() {
             disabled={restockMutation.isPending}
             className="mt-2 py-2.5 bg-primary text-on-primary rounded font-label-md text-label-md font-semibold"
           >
-            {restockMutation.isPending ? 'Saving...' : 'Save Restock Batch'}
+            {restockMutation.isPending ? 'Saving...' : 'Save Stock'}
           </button>
         </form>
       </Modal>
@@ -594,7 +594,7 @@ export function MedicineInventoryPage() {
           {selectedBatchMeta?.isControlled && (
             <div className="p-3 rounded bg-error-container/30 border border-error/30">
               <label className="block font-label-sm text-label-sm uppercase font-bold text-error mb-1">
-                Second Staff Verifier Required (Controlled Drug)
+                Second Staff Confirmation Required (Special Medicine)
               </label>
               <GlassSelect
                 required
@@ -619,7 +619,7 @@ export function MedicineInventoryPage() {
             disabled={dispenseMutation.isPending}
             className="mt-2 py-2.5 bg-primary text-on-primary rounded font-label-md text-label-md font-semibold"
           >
-            {dispenseMutation.isPending ? 'Dispensing...' : 'Confirm Dispensation'}
+            {dispenseMutation.isPending ? 'Saving...' : 'Confirm & Give Medicine'}
           </button>
         </form>
       </Modal>

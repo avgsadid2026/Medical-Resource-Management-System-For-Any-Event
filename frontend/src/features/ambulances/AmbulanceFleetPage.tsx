@@ -177,7 +177,7 @@ export function AmbulanceFleetPage() {
                 onClick={() => setUnitOpen(true)}
                 className="px-3.5 py-2 bg-surface-container-lowest border border-outline-variant/60 hover:bg-surface-container-high rounded-xl font-sans text-[13px] font-semibold transition-colors shadow-sm"
               >
-                + Register Unit
+                + Add Ambulance
               </button>
             )}
             {canDispatch && (
@@ -317,7 +317,7 @@ export function AmbulanceFleetPage() {
                             </div>
                           ) : (
                             <span className="text-outline font-sans text-[12px]">
-                              {amb.station?.code ?? 'Standby Bay'}
+                              {amb.station?.code ?? 'Ready Bay'}
                             </span>
                           )}
                         </td>
@@ -372,7 +372,7 @@ export function AmbulanceFleetPage() {
           <div className="grid grid-cols-2 gap-2">
             <input
               required
-              placeholder="Callsign (MED-AMB-05)"
+              placeholder="Ambulance ID (e.g., AMB-05)"
               value={callsign}
               onChange={(e) => setCallsign(e.target.value)}
               className="px-3 py-2 rounded border border-outline-variant/50 bg-surface-container-low"
@@ -422,7 +422,7 @@ export function AmbulanceFleetPage() {
       {/* Dispatch Modal */}
       <Modal open={dispatchOpen} title="Send Ambulance" onClose={() => setDispatchOpen(false)}>
         {standbyUnits.length === 0 ? (
-          <p className="text-error font-body-md">No standby ambulances available right now.</p>
+          <p className="text-error font-body-md">No ambulances are free right now.</p>
         ) : (
           <form
             onSubmit={(e: FormEvent) => {

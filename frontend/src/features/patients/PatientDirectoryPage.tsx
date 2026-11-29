@@ -103,7 +103,7 @@ export function PatientDirectoryPage() {
             className="flex items-center gap-1.5 px-4 py-2.5 bg-primary hover:bg-primary-hover text-on-primary rounded-xl font-sans text-[13px] font-semibold transition-all shadow-sm"
           >
             <UserPlus className="w-4 h-4 text-white" />
-            <span>Register Patient</span>
+            <span>Add Patient</span>
           </button>
         }
       />
@@ -128,9 +128,9 @@ export function PatientDirectoryPage() {
                 <th className="py-3 px-4">Record ID</th>
                 <th className="py-3 px-3.5">Patient</th>
                 <th className="py-3 px-3">Demographics</th>
-                <th className="py-3 px-3">Latest Encounter</th>
+                <th className="py-3 px-3">Latest Visit</th>
                 <th className="py-3 px-3">Allergy Flag</th>
-                <th className="py-3 px-4 text-right">Dossier</th>
+                <th className="py-3 px-4 text-right">Record</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-variant/20">
@@ -180,7 +180,7 @@ export function PatientDirectoryPage() {
                           to={`/patients/${p.id}`}
                           className="px-3.5 py-1.5 bg-primary hover:bg-primary-hover text-on-primary rounded-xl font-sans text-[12px] font-semibold transition-all shadow-xs"
                         >
-                          Open EHR →
+                          View Record →
                         </Link>
                       </td>
                     </tr>
@@ -346,7 +346,7 @@ export function PatientDirectoryPage() {
             disabled={createMutation.isPending}
             className="mt-2 py-2.5 bg-primary text-on-primary rounded font-label-md text-label-md font-semibold"
           >
-            {createMutation.isPending ? 'Saving...' : 'Register Patient'}
+            {createMutation.isPending ? 'Saving...' : 'Save Patient'}
           </button>
         </form>
       </Modal>

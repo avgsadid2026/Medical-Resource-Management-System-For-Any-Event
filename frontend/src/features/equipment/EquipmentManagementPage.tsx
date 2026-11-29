@@ -124,7 +124,7 @@ export function EquipmentManagementPage() {
               className="flex items-center gap-1.5 px-4 py-2.5 bg-primary hover:bg-primary-hover text-on-primary rounded-xl font-sans text-[13px] font-semibold transition-all shadow-sm"
             >
               <Plus className="w-4 h-4 text-white" />
-              <span>Register Equipment</span>
+              <span>Add Equipment</span>
             </button>
           )
         }
@@ -160,7 +160,7 @@ export function EquipmentManagementPage() {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search asset ID, model, serial number..."
+            placeholder="Search item name, ID, or serial number..."
             className="w-full pl-10 pr-3.5 py-2.5 bg-surface-container-low rounded-xl font-sans text-[13px] border border-outline-variant/60 outline-none focus:ring-2 focus:ring-primary/20"
           />
         </div>
@@ -184,7 +184,7 @@ export function EquipmentManagementPage() {
           <table className="w-full text-left font-sans text-[13px] min-w-[860px]">
             <thead>
               <tr className="bg-surface-container-low/70 text-on-surface-variant font-sans text-[11px] uppercase tracking-wider font-semibold">
-                <th className="py-3 px-4">Equipment &amp; Asset ID</th>
+                <th className="py-3 px-4">Equipment &amp; ID</th>
                 <th className="py-3 px-3.5">Class</th>
                 <th className="py-3 px-3">Station</th>
                 <th className="py-3 px-3">Battery</th>
@@ -289,7 +289,7 @@ export function EquipmentManagementPage() {
           <div className="grid grid-cols-2 gap-2">
             <input
               required
-              placeholder="Asset Code (EQ-AED-09)"
+              placeholder="Item Code (e.g., EQ-09)"
               value={assetCode}
               onChange={(e) => setAssetCode(e.target.value)}
               className="px-3 py-2 rounded border border-outline-variant/50 bg-surface-container-low"
@@ -358,7 +358,7 @@ export function EquipmentManagementPage() {
             disabled={createMutation.isPending}
             className="mt-2 py-2.5 bg-primary text-on-primary rounded font-label-md text-label-md font-semibold"
           >
-            {createMutation.isPending ? 'Saving...' : 'Save Asset'}
+            {createMutation.isPending ? 'Saving...' : 'Save Equipment'}
           </button>
         </form>
       </Modal>

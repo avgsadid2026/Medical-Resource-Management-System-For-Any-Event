@@ -171,8 +171,8 @@ export function PatientDetailsPage() {
     },
   });
 
-  if (isLoading) return <div className="p-6 text-outline">Loading patient EHR...</div>;
-  if (!patient) return <ErrorBanner message="Patient dossier not found." />;
+  if (isLoading) return <div className="p-6 text-outline">Loading patient record...</div>;
+  if (!patient) return <ErrorBanner message="Patient record not found." />;
 
   const latestVital = activeIncident?.vitals[0];
   const checklist = activeIncident?.dischargeChecklistJson ?? [];
@@ -193,7 +193,7 @@ export function PatientDetailsPage() {
           </Link>
           <span className="text-outline-variant">/</span>
           <span className="text-primary font-bold">
-            {patient.recordCode} // {patient.fullName}
+            {patient.fullName}
           </span>
         </div>
         {activeIncident && (
@@ -229,14 +229,6 @@ export function PatientDetailsPage() {
           <div className="flex flex-wrap items-center gap-2.5">
             {activeIncident && <TriageBadge priority={activeIncident.triagePriority} />}
             {activeIncident && <StatusBadge status={activeIncident.status} />}
-            <span className="font-sans text-[12px] text-secondary font-mono">
-              Record: <strong>{patient.recordCode}</strong>
-            </span>
-            {activeIncident && (
-              <span className="font-sans text-[12px] text-secondary font-mono">
-                • Incident: <strong>{activeIncident.incidentCode}</strong>
-              </span>
-            )}
           </div>
 
           <div className="flex items-baseline flex-wrap gap-3">
@@ -366,7 +358,7 @@ export function PatientDetailsPage() {
           {activeIncident && (
             <div className="bg-surface-container-lowest p-space-md rounded-lg border border-outline-variant/30 shadow-sm">
               <h2 className="font-headline-md text-headline-md text-on-surface mb-2">
-                Chief Complaint &amp; History of Present Illness (HPI)
+                Main Problem &amp; Symptoms
               </h2>
               <div className="p-3 bg-surface-container-low rounded mb-3">
                 <p className="font-body-md text-body-md font-semibold text-on-surface">
@@ -402,7 +394,7 @@ export function PatientDetailsPage() {
           {/* Clinical Milestones */}
           <div className="bg-surface-container-lowest p-space-md rounded-lg border border-outline-variant/30 shadow-sm">
             <h2 className="font-headline-md text-headline-md text-on-surface mb-3">
-              Clinical Milestones &amp; Notes
+              Doctor &amp; Nurse Notes
             </h2>
             <div className="flex flex-col gap-3 pl-4 border-l-2 border-surface-container-high">
               {(activeIncident?.clinicalNotes ?? []).map((n) => (
@@ -511,7 +503,7 @@ export function PatientDetailsPage() {
             <div className="bg-surface-container-lowest p-space-md rounded-lg border border-outline-variant/30 shadow-sm">
               <div className="flex items-center justify-between mb-3">
                 <h2 className="font-headline-md text-headline-md text-on-surface">
-                  Discharge Protocol Checklist
+                  Discharge Checklist
                 </h2>
                 <span className="font-label-sm text-label-sm font-semibold text-secondary uppercase">
                   {checklist.filter((c) => c.completed).length} / {checklist.length}{' '}
@@ -677,7 +669,7 @@ export function PatientDetailsPage() {
         >
           <div>
             <label className="block font-label-sm text-label-sm uppercase text-outline mb-1 font-semibold">
-              Short Clinical Observation *
+              Doctor's Note *
             </label>
             <textarea
               required
@@ -736,7 +728,7 @@ export function PatientDetailsPage() {
             disabled={noteMutation.isPending}
             className="mt-2 py-2.5 bg-primary text-on-primary rounded font-label-md text-label-md font-semibold"
           >
-            {noteMutation.isPending ? 'Saving...' : 'Record Clinical Observation'}
+            {noteMutation.isPending ? 'Saving...' : 'Save Doctor Note'}
           </button>
         </form>
       </Modal>
