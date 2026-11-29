@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, SlidersHorizontal, Search } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import {
   ErrorBanner,
   GlassSelect,
@@ -163,31 +163,6 @@ export function IncidentManagementPage() {
           </button>
         }
       />
-
-      {/* Simplified Medical Incident Workflow Banner */}
-      <div className="p-4 bg-surface-container-lowest rounded-2xl border border-outline-variant/60 shadow-card flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <SlidersHorizontal className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-          <span className="font-sans text-[11px] font-bold uppercase tracking-wider text-primary">
-            Standard Medical Workflow
-          </span>
-        </div>
-        <div className="flex items-center flex-wrap gap-1.5 font-sans text-[11.5px] text-on-surface">
-          <span className="px-2.5 py-1 rounded-lg bg-surface-container-high font-medium">1. Incident Report</span>
-          <span className="text-outline">→</span>
-          <span className="px-2.5 py-1 rounded-lg bg-surface-container-high font-medium">2. Medical Assessment</span>
-          <span className="text-outline">→</span>
-          <span className="px-2.5 py-1 rounded-lg bg-surface-container-high font-medium">3. Basic Vitals</span>
-          <span className="text-outline">→</span>
-          <span className="px-2.5 py-1 rounded-lg bg-surface-container-high font-medium">4. First Aid / Treatment</span>
-          <span className="text-outline">→</span>
-          <span className="px-2.5 py-1 rounded-lg bg-surface-container-high font-medium">5. Ambulance Dispatch</span>
-          <span className="text-outline">→</span>
-          <span className="px-2.5 py-1 rounded-lg bg-surface-container-high font-medium">6. Hospital Transfer</span>
-          <span className="text-outline">→</span>
-          <span className="px-2.5 py-1 rounded-lg bg-surface-container-high font-medium">7. Incident Closure</span>
-        </div>
-      </div>
 
       <ErrorBanner message={errorMsg} />
 
