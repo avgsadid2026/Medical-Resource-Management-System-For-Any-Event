@@ -331,6 +331,30 @@
     color: rgb(var(--color-outline));
   }
 
+  /* Keep dark login page inputs strictly dark on hover, focus, and browser autofill */
+  input.emrms-dark-login-input,
+  input.emrms-dark-login-input:hover,
+  input.emrms-dark-login-input:focus {
+    background-color: transparent !important;
+    color: #f6f3ec !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    caret-color: #f5b544;
+  }
+
+  input.emrms-dark-login-input:-webkit-autofill,
+  input.emrms-dark-login-input:-webkit-autofill:hover,
+  input.emrms-dark-login-input:-webkit-autofill:focus,
+  input.emrms-dark-login-input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px #0b0a08 inset !important;
+    box-shadow: 0 0 0 1000px #0b0a08 inset !important;
+    -webkit-text-fill-color: #f6f3ec !important;
+    caret-color: #f5b544 !important;
+    transition: background-color 9999s ease-in-out 0s;
+  }
+
   /* Native select option theming */
   select option {
     background-color: rgb(var(--color-surface-container-lowest));

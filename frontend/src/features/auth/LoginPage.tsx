@@ -386,7 +386,7 @@ export function LoginPage() {
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   placeholder="Enter your email"
-                  className="w-full !bg-transparent !border-0 !shadow-none text-[#f6f3ec] text-[13.5px] pl-9 pr-3 py-2.5 rounded-[10px] outline-none placeholder:text-[#8d887c]/55"
+                  className="emrms-dark-login-input w-full text-[13.5px] pl-9 pr-3 py-2.5 rounded-[10px] outline-none placeholder:text-[#8d887c]/55"
                 />
               </div>
             </div>
@@ -411,7 +411,7 @@ export function LoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
                   autoComplete="current-password"
-                  className="w-full !bg-transparent !border-0 !shadow-none text-[#f6f3ec] text-[13.5px] pl-9 pr-10 py-2.5 rounded-[10px] outline-none placeholder:text-[#8d887c]/55"
+                  className="emrms-dark-login-input w-full text-[13.5px] pl-9 pr-10 py-2.5 rounded-[10px] outline-none placeholder:text-[#8d887c]/55"
                 />
                 <button
                   type="button"
