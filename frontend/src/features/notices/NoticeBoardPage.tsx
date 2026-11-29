@@ -42,6 +42,16 @@ export interface NoticeItem {
   authorRole: string;
 }
 
+interface QuickAlertItem {
+  id: string;
+  severity: 'P1_CRITICAL' | 'P2_URGENT' | 'P3_ADVISORY';
+  title: string;
+  locationText: string;
+  description: string;
+  status: string;
+  createdAt: string;
+}
+
 const TARGET_ROLE_LABELS: Record<NoticeItem['targetRole'], string> = {
   ALL: 'All Team',
   DOCTOR: 'Doctors',
@@ -79,8 +89,15 @@ export function NoticeBoardPage() {
   const [search, setSearch] = useState('');
   const [createOpen, setCreateOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  const [alertModalOpen, setAlertModalOpen] = useState(false);
   const [activeNotice, setActiveNotice] = useState<NoticeItem | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // Quick Emergency Alert form states
+  const [alertSeverity, setAlertSeverity] = useState<'P1_CRITICAL' | 'P2_URGENT' | 'P3_ADVISORY'>('P1_CRITICAL');
+  const [alertTitle, setAlertTitle] = useState('');
+  const [alertLocation, setAlertLocation] = useState('');
+  const [alertDesc, setAlertDesc] = useState('');
 
   // Form states
   const [title, setTitle] = useState('');
@@ -102,11 +119,67 @@ export function NoticeBoardPage() {
   });
 
   const canManage = hasRole(user?.role, ['SUPER_ADMIN']);
+  const canViewAlerts = hasRole(user?.role, ['SUPER_ADMIN', 'DOCTOR', 'NURSE', 'DISPATCHER']);
+  const canSendAlert = hasRole(user?.role, ['SUPER_ADMIN', 'DOCTOR', 'DISPATCHER']);
 
   const { data: notices = [], isLoading } = useQuery({
     queryKey: ['notices'],
     queryFn: async () => (await apiRequest<NoticeItem[]>('/notices')).data,
     refetchInterval: 8000,
+  });
+
+  const { data: alerts = [] } = useQuery({
+    queryKey: ['alerts', 'ALL'],
+    queryFn: async () => (await apiRequest<QuickAlertItem[]>('/alerts?status=ALL')).data,
+    enabled: canViewAlerts,
+    refetchInterval: 5000,
+  });
+
+  const activeAlerts = alerts.filter((a) => a.status !== 'RESOLVED');
+
+  const sendAlertMutation = useMutation({
+    mutationFn: () =>
+      apiRequest('/alerts', {
+        method: 'POST',
+        body: {
+          severity: alertSeverity,
+          title: alertTitle,
+          locationText: alertLocation,
+          description: alertDesc,
+        },
+      }),
+    onSuccess: () => {
+      setAlertModalOpen(false);
+      setAlertTitle('');
+      setAlertLocation('');
+      setAlertDesc('');
+      setErrorMsg(null);
+      void queryClient.invalidateQueries({ queryKey: ['alerts'] });
+      void queryClient.invalidateQueries({ queryKey: ['nav-alert-count'] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
+    },
+    onError: (err) =>
+      setErrorMsg(err instanceof ApiError ? err.message : 'Failed to send alert.'),
+  });
+
+  const ackAlertMutation = useMutation({
+    mutationFn: (id: string) =>
+      apiRequest(`/alerts/${id}/acknowledge`, { method: 'PATCH' }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['alerts'] });
+      void queryClient.invalidateQueries({ queryKey: ['nav-alert-count'] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
+    },
+  });
+
+  const resolveAlertMutation = useMutation({
+    mutationFn: (id: string) =>
+      apiRequest(`/alerts/${id}/resolve`, { method: 'PATCH' }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['alerts'] });
+      void queryClient.invalidateQueries({ queryKey: ['nav-alert-count'] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
+    },
   });
 
   const markAsRead = (id: string) => {
@@ -590,6 +663,130 @@ export function NoticeBoardPage() {
         />
       </div>
 
+      {/* Compact Emergency Alerts Strip */}
+      {canViewAlerts && (
+        <section
+          className={cn(
+            'bg-surface-container-lowest rounded-2xl border shadow-card p-3.5 sm:p-4 flex flex-col gap-3',
+            activeAlerts.length > 0
+              ? 'border-rose-400/50 dark:border-rose-500/40'
+              : 'border-outline-variant/60'
+          )}
+        >
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-2">
+              <span
+                className={cn(
+                  'w-2.5 h-2.5 rounded-full shrink-0',
+                  activeAlerts.length > 0
+                    ? 'bg-rose-500 animate-pulse shadow-[0_0_8px_rgba(244,63,94,0.8)]'
+                    : 'bg-emerald-500'
+                )}
+              />
+              <h2 className="font-headline text-[14.5px] font-bold text-on-surface">
+                Emergency Alerts
+              </h2>
+              <span
+                className={cn(
+                  'px-2 py-0.5 rounded-full font-sans text-[11px] font-bold',
+                  activeAlerts.length > 0
+                    ? 'bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-400/30'
+                    : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-400/30'
+                )}
+              >
+                {activeAlerts.length > 0 ? `${activeAlerts.length} Active` : 'All Clear'}
+              </span>
+            </div>
+
+            {canSendAlert && (
+              <button
+                type="button"
+                onClick={() => setAlertModalOpen(true)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-error text-on-error font-sans text-[12px] font-semibold hover:opacity-90 transition-opacity shadow-xs"
+              >
+                <AlertTriangle className="w-3.5 h-3.5 text-white" />
+                <span>Send Alert</span>
+              </button>
+            )}
+          </div>
+
+          {activeAlerts.length === 0 ? (
+            <p className="font-sans text-[12.5px] text-on-surface-variant">
+              No active emergency alerts right now.
+            </p>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {activeAlerts.map((alert) => {
+                const isP1 = alert.severity === 'P1_CRITICAL';
+                const isP2 = alert.severity === 'P2_URGENT';
+                return (
+                  <div
+                    key={alert.id}
+                    className={cn(
+                      'rounded-xl border px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5',
+                      isP1
+                        ? 'bg-rose-500/10 border-rose-400/40 dark:bg-rose-500/15 dark:border-rose-500/35'
+                        : isP2
+                        ? 'bg-amber-500/10 border-amber-400/40 dark:bg-amber-500/15 dark:border-amber-500/35'
+                        : 'bg-surface-container-low border-outline-variant/50'
+                    )}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span
+                          className={cn(
+                            'px-2 py-0.5 rounded-full font-sans text-[10px] font-bold uppercase tracking-wider',
+                            isP1
+                              ? 'bg-rose-600 text-white'
+                              : isP2
+                              ? 'bg-amber-500 text-white'
+                              : 'bg-blue-600 text-white'
+                          )}
+                        >
+                          {isP1 ? 'Very Urgent' : isP2 ? 'Urgent' : 'Info'}
+                        </span>
+                        <span className="font-sans text-[13px] font-bold text-on-surface truncate">
+                          {alert.title}
+                        </span>
+                        <span className="font-sans text-[11.5px] text-on-surface-variant">
+                          &bull; {alert.locationText}
+                        </span>
+                      </div>
+                      {alert.description && (
+                        <p className="font-sans text-[12px] text-on-surface-variant mt-0.5 line-clamp-1">
+                          {alert.description}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {alert.status === 'ACTIVE' && (
+                        <button
+                          type="button"
+                          onClick={() => ackAlertMutation.mutate(alert.id)}
+                          disabled={ackAlertMutation.isPending}
+                          className="px-2.5 py-1 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high border border-outline-variant/60 font-sans text-[11.5px] font-semibold text-on-surface transition-colors"
+                        >
+                          Mark Seen
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => resolveAlertMutation.mutate(alert.id)}
+                        disabled={resolveAlertMutation.isPending}
+                        className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-sans text-[11.5px] font-semibold transition-colors"
+                      >
+                        Resolve
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
+
       {/* Search & Filter Toolbar */}
       <div className="bg-surface-container-lowest p-3.5 sm:p-4 rounded-2xl border border-outline-variant/60 shadow-card flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
         {/* Filter Pill Tabs */}
@@ -864,6 +1061,83 @@ export function NoticeBoardPage() {
             className="mt-2 py-2.5 bg-primary text-on-primary rounded font-label-md text-label-md font-semibold"
           >
             {editMutation.isPending ? 'Saving...' : 'Save Changes'}
+          </button>
+        </form>
+      </Modal>
+
+      {/* Quick Send Emergency Alert Modal */}
+      <Modal
+        open={alertModalOpen}
+        title="Send Emergency Alert"
+        onClose={() => setAlertModalOpen(false)}
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            sendAlertMutation.mutate();
+          }}
+          className="flex flex-col gap-3"
+        >
+          <div>
+            <label className="block font-label-sm text-label-sm uppercase text-outline mb-1 font-semibold">
+              Urgency Level
+            </label>
+            <GlassSelect
+              value={alertSeverity}
+              onChange={(e) =>
+                setAlertSeverity(
+                  e.target.value as 'P1_CRITICAL' | 'P2_URGENT' | 'P3_ADVISORY'
+                )
+              }
+            >
+              <option value="P1_CRITICAL">Very Urgent (Immediate Help)</option>
+              <option value="P2_URGENT">Urgent (Fast Response)</option>
+              <option value="P3_ADVISORY">General Alert</option>
+            </GlassSelect>
+          </div>
+          <div>
+            <label className="block font-label-sm text-label-sm uppercase text-outline mb-1 font-semibold">
+              Alert Title *
+            </label>
+            <input
+              required
+              value={alertTitle}
+              onChange={(e) => setAlertTitle(e.target.value)}
+              placeholder="e.g., Student fainted near Main Stage"
+              className="w-full px-3 py-2 rounded border border-outline-variant/50 bg-surface-container-low font-body-md text-body-md"
+            />
+          </div>
+          <div>
+            <label className="block font-label-sm text-label-sm uppercase text-outline mb-1 font-semibold">
+              Location *
+            </label>
+            <input
+              required
+              value={alertLocation}
+              onChange={(e) => setAlertLocation(e.target.value)}
+              placeholder="e.g., Main Auditorium / Sports Field"
+              className="w-full px-3 py-2 rounded border border-outline-variant/50 bg-surface-container-low font-body-md text-body-md"
+            />
+          </div>
+          <div>
+            <label className="block font-label-sm text-label-sm uppercase text-outline mb-1 font-semibold">
+              Details *
+            </label>
+            <textarea
+              required
+              rows={3}
+              value={alertDesc}
+              onChange={(e) => setAlertDesc(e.target.value)}
+              placeholder="Briefly describe what help is needed..."
+              className="w-full px-3 py-2 rounded border border-outline-variant/50 bg-surface-container-low font-body-md text-body-md"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={sendAlertMutation.isPending}
+            className="mt-2 py-2.5 bg-error text-on-error rounded-xl font-label-md text-label-md font-semibold hover:opacity-90"
+          >
+            {sendAlertMutation.isPending ? 'Sending...' : 'Send Emergency Alert'}
           </button>
         </form>
       </Modal>
