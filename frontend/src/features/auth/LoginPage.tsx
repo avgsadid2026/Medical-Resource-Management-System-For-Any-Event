@@ -622,8 +622,8 @@ export function LoginPage() {
                 )}
                 <span className="relative z-10 font-semibold tracking-wide">
                   {submitting
-                    ? 'Authenticating Session...'
-                    : 'Authenticate & Access Command Console'}
+                    ? 'Logging In...'
+                    : 'Log In'}
                 </span>
                 <span
                   className="material-symbols-outlined text-[15px] relative z-10"
