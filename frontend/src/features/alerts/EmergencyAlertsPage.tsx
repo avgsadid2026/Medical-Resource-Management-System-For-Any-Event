@@ -93,7 +93,6 @@ export function EmergencyAlertsPage() {
   const p1Unresolved = unresolved.filter((a) => a.severity === 'P1_CRITICAL');
   const canBroadcast = hasRole(user?.role, [
     'SUPER_ADMIN',
-    'MEDICAL_ADMIN',
     'DISPATCHER',
   ]);
 

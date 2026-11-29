@@ -101,7 +101,7 @@ export function NoticeBoardPage() {
     }
   });
 
-  const canManage = hasRole(user?.role, ['SUPER_ADMIN', 'MEDICAL_ADMIN']);
+  const canManage = hasRole(user?.role, ['SUPER_ADMIN']);
 
   const { data: notices = [], isLoading } = useQuery({
     queryKey: ['notices'],

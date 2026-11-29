@@ -24,7 +24,6 @@ import type { UserRole } from '@/types/emrms';
 
 const STAFF_ROLES: UserRole[] = [
   'SUPER_ADMIN',
-  'MEDICAL_ADMIN',
   'DOCTOR',
   'NURSE',
   'DISPATCHER',
@@ -32,12 +31,11 @@ const STAFF_ROLES: UserRole[] = [
 
 const CLINICAL_ROLES: UserRole[] = [
   'SUPER_ADMIN',
-  'MEDICAL_ADMIN',
   'DOCTOR',
   'NURSE',
 ];
 
-const GOVERNANCE_ROLES: UserRole[] = ['SUPER_ADMIN', 'MEDICAL_ADMIN'];
+const GOVERNANCE_ROLES: UserRole[] = ['SUPER_ADMIN'];
 
 function ProtectedShell() {
   const { user, loading } = useAuth();

@@ -2,7 +2,6 @@ import type { UserRole } from '@/types/emrms';
 
 export const ROLE_LABELS: Record<UserRole, string> = {
   SUPER_ADMIN: 'Super Admin',
-  MEDICAL_ADMIN: 'Medical Admin',
   DOCTOR: 'Doctor',
   NURSE: 'Nurse',
   DISPATCHER: 'Dispatcher',
@@ -24,7 +23,6 @@ export interface NavItem {
 
 const ALL_ROLES: UserRole[] = [
   'SUPER_ADMIN',
-  'MEDICAL_ADMIN',
   'DOCTOR',
   'NURSE',
   'DISPATCHER',
@@ -33,7 +31,6 @@ const ALL_ROLES: UserRole[] = [
 
 const STAFF_ROLES: UserRole[] = [
   'SUPER_ADMIN',
-  'MEDICAL_ADMIN',
   'DOCTOR',
   'NURSE',
   'DISPATCHER',
@@ -41,12 +38,11 @@ const STAFF_ROLES: UserRole[] = [
 
 const CLINICAL_ROLES: UserRole[] = [
   'SUPER_ADMIN',
-  'MEDICAL_ADMIN',
   'DOCTOR',
   'NURSE',
 ];
 
-const GOVERNANCE_ROLES: UserRole[] = ['SUPER_ADMIN', 'MEDICAL_ADMIN'];
+const GOVERNANCE_ROLES: UserRole[] = ['SUPER_ADMIN'];
 
 export const NAV_ITEMS: NavItem[] = [
   {

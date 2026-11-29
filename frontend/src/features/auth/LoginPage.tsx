@@ -17,11 +17,6 @@ const ROLE_OPTIONS = [
     icon: 'admin_panel_settings',
   },
   {
-    label: 'Medical Admin',
-    email: 'e.vance@baust-demo.edu.bd',
-    icon: 'verified_user',
-  },
-  {
     label: 'Doctor',
     email: 't.hasan@baust-demo.edu.bd',
     icon: 'stethoscope',

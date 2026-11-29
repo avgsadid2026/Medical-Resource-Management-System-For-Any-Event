@@ -1,11 +1,10 @@
 import type { ApiMeta, AuthUser, UserRole } from '@/types/emrms';
 
-const STORAGE_KEY = 'medijigs_cloud_demo_db_v3';
-const SESSION_USER_KEY = 'medijigs_cloud_session_user_v3';
+const STORAGE_KEY = 'medijigs_cloud_demo_db_v4';
+const SESSION_USER_KEY = 'medijigs_cloud_session_user_v4';
 
 const DEFAULT_ROLE_PASSWORDS: Record<string, string> = {
   'admin@baust-demo.edu.bd': 'Admin@Medijigs#2026',
-  'e.vance@baust-demo.edu.bd': 'Coord@Medijigs#2026',
   't.hasan@baust-demo.edu.bd': 'Doctor@Medijigs#2026',
   'f.yasmin@baust-demo.edu.bd': 'Nurse@Medijigs#2026',
   'dispatch@baust-demo.edu.bd': 'Dispatch@Medijigs#2026',
@@ -231,16 +230,6 @@ function buildInitialDemoDb(): DemoDb {
         role: 'SUPER_ADMIN',
         isActive: true,
         lastLoginAt: isoAgo(5),
-        createdAt: isoAgo(1440),
-      },
-      {
-        id: 'u-coord',
-        email: 'e.vance@baust-demo.edu.bd',
-        staffCode: 'CMD-01',
-        fullName: 'Dr. Mahfuzur Rahman',
-        role: 'MEDICAL_ADMIN',
-        isActive: true,
-        lastLoginAt: isoAgo(2),
         createdAt: isoAgo(1440),
       },
       {
@@ -561,7 +550,7 @@ function buildInitialDemoDb(): DemoDb {
           incidentCode: 'INC-2025-001',
           triagePriority: 'P1_IMMEDIATE',
         },
-        createdBy: { fullName: 'Dr. Mahfuzur Rahman', role: 'MEDICAL_ADMIN' },
+        createdBy: { fullName: 'MD. Sadid Ahmed', role: 'SUPER_ADMIN' },
         acknowledgedBy: null,
       },
       {
@@ -592,8 +581,8 @@ function buildInitialDemoDb(): DemoDb {
         isPublished: true,
         createdAt: isoAgo(22),
         updatedAt: isoAgo(22),
-        authorName: 'Dr. Mahfuzur Rahman',
-        authorRole: 'MEDICAL_ADMIN',
+        authorName: 'MD. Sadid Ahmed',
+        authorRole: 'SUPER_ADMIN',
       },
       {
         id: 'not-2',
@@ -779,10 +768,10 @@ function buildInitialDemoDb(): DemoDb {
         ipAddress: '127.0.0.1',
         createdAt: isoAgo(18),
         actor: {
-          id: 'u-coord',
-          fullName: 'Dr. Mahfuzur Rahman',
-          email: 'e.vance@baust-demo.edu.bd',
-          role: 'MEDICAL_ADMIN',
+          id: 'u-admin',
+          fullName: 'MD. Sadid Ahmed',
+          email: 'admin@baust-demo.edu.bd',
+          role: 'SUPER_ADMIN',
         },
       },
       {
@@ -850,7 +839,7 @@ function buildInitialDemoDb(): DemoDb {
           advisoryLevel: 'Heat Advisory Level 2',
         },
         updatedAt: isoAgo(20),
-        updatedBy: { fullName: 'Dr. Mahfuzur Rahman' },
+        updatedBy: { fullName: 'MD. Sadid Ahmed' },
       },
       {
         id: 'set-2',
@@ -932,7 +921,7 @@ function getCurrentUser(db: DemoDb): AuthUser {
 }
 
 function canSeePhi(role: UserRole): boolean {
-  return ['SUPER_ADMIN', 'MEDICAL_ADMIN', 'DOCTOR', 'NURSE'].includes(role);
+  return ['SUPER_ADMIN', 'DOCTOR', 'NURSE'].includes(role);
 }
 
 export function handleDemoFallbackRequest<T>(
@@ -1451,7 +1440,7 @@ export function handleDemoFallbackRequest<T>(
           medicines: meds,
           totalDispensations: 14,
           verifiers: db.users
-            .filter((u) => ['SUPER_ADMIN', 'MEDICAL_ADMIN', 'DOCTOR', 'NURSE'].includes(u.role))
+            .filter((u) => ['SUPER_ADMIN', 'DOCTOR', 'NURSE'].includes(u.role))
             .map((u) => ({ id: u.id, fullName: u.fullName, role: u.role })),
         } as unknown as T,
       };

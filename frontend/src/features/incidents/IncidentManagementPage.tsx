@@ -50,13 +50,11 @@ export function IncidentManagementPage() {
   const isVolunteer = user?.role === 'VOLUNTEER';
   const canFullCreate = hasRole(user?.role, [
     'SUPER_ADMIN',
-    'MEDICAL_ADMIN',
     'DOCTOR',
     'NURSE',
   ]);
   const canDischarge = hasRole(user?.role, [
     'SUPER_ADMIN',
-    'MEDICAL_ADMIN',
     'DOCTOR',
   ]);
 

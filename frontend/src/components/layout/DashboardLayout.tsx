@@ -155,7 +155,7 @@ export function DashboardLayout() {
     typeof eventProfile?.eventName === 'string' && eventProfile.eventName.trim()
       ? eventProfile.eventName.trim()
       : 'Unassigned Event';
-  const canEditEvent = hasRole(user?.role, ['SUPER_ADMIN', 'MEDICAL_ADMIN']);
+  const canEditEvent = hasRole(user?.role, ['SUPER_ADMIN']);
 
   const handleLogout = async () => {
     await logout();
@@ -577,7 +577,7 @@ export function DashboardLayout() {
             </button>
 
             {user &&
-              hasRole(user.role, ['SUPER_ADMIN', 'MEDICAL_ADMIN', 'DISPATCHER']) && (
+              hasRole(user.role, ['SUPER_ADMIN', 'DISPATCHER']) && (
                 <button
                   type="button"
                   onClick={() => navigate('/alerts')}

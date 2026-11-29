@@ -424,7 +424,7 @@ export function MainDashboardPage() {
             <Truck className="w-4 h-4 text-blue-600 dark:text-blue-400" />
             <span>Dispatch Fleet</span>
           </button>
-          {hasRole(user?.role, ['SUPER_ADMIN', 'MEDICAL_ADMIN', 'DISPATCHER']) && (
+          {hasRole(user?.role, ['SUPER_ADMIN', 'DISPATCHER']) && (
             <button
               type="button"
               onClick={() => navigate('/alerts')}
@@ -629,7 +629,7 @@ export function MainDashboardPage() {
                   </p>
                 </div>
               </div>
-              {hasRole(user?.role, ['SUPER_ADMIN', 'MEDICAL_ADMIN']) && (
+              {hasRole(user?.role, ['SUPER_ADMIN']) && (
                 <Link
                   to="/audit-logs"
                   className="font-sans text-[11.5px] font-semibold px-3 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container-high text-primary border border-outline-variant/40 transition-colors"

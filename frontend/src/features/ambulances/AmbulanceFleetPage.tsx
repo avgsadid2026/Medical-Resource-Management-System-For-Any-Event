@@ -72,12 +72,10 @@ export function AmbulanceFleetPage() {
 
   const canManage = hasRole(user?.role, [
     'SUPER_ADMIN',
-    'MEDICAL_ADMIN',
     'DISPATCHER',
   ]);
   const canDispatch = hasRole(user?.role, [
     'SUPER_ADMIN',
-    'MEDICAL_ADMIN',
     'DOCTOR',
     'DISPATCHER',
   ]);

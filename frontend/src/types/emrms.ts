@@ -1,6 +1,5 @@
 export type UserRole =
   | 'SUPER_ADMIN'
-  | 'MEDICAL_ADMIN'
   | 'DOCTOR'
   | 'NURSE'
   | 'DISPATCHER'

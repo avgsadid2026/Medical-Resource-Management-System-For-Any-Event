@@ -42,8 +42,8 @@ export function DoctorManagementPage() {
   const [phoneExt, setPhoneExt] = useState('');
   const [isStationLead, setIsStationLead] = useState(false);
 
-  const canCreate = hasRole(user?.role, ['SUPER_ADMIN', 'MEDICAL_ADMIN']);
-  const canUpdate = hasRole(user?.role, ['SUPER_ADMIN', 'MEDICAL_ADMIN', 'DISPATCHER']);
+  const canCreate = hasRole(user?.role, ['SUPER_ADMIN']);
+  const canUpdate = hasRole(user?.role, ['SUPER_ADMIN', 'DISPATCHER']);
 
   const { data: doctors = [], isLoading } = useQuery({
     queryKey: ['doctors', search, statusFilter],

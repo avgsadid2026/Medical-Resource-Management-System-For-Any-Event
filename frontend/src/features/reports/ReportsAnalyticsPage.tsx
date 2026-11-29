@@ -55,10 +55,9 @@ export function ReportsAnalyticsPage() {
   const { user } = useAuth();
   const canExportIncidents = hasRole(user?.role, [
     'SUPER_ADMIN',
-    'MEDICAL_ADMIN',
     'DOCTOR',
   ]);
-  const canExportAudit = hasRole(user?.role, ['SUPER_ADMIN', 'MEDICAL_ADMIN']);
+  const canExportAudit = hasRole(user?.role, ['SUPER_ADMIN']);
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['reports-overview'],

@@ -77,12 +77,10 @@ export function MedicineInventoryPage() {
 
   const canManageStock = hasRole(user?.role, [
     'SUPER_ADMIN',
-    'MEDICAL_ADMIN',
     'DISPATCHER',
   ]);
   const canDispense = hasRole(user?.role, [
     'SUPER_ADMIN',
-    'MEDICAL_ADMIN',
     'DOCTOR',
     'NURSE',
   ]);

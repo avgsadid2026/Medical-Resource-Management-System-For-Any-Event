@@ -40,7 +40,6 @@ interface UsersPayload {
 
 const ALL_ROLES: UserRole[] = [
   'SUPER_ADMIN',
-  'MEDICAL_ADMIN',
   'DOCTOR',
   'NURSE',
   'DISPATCHER',
@@ -49,7 +48,6 @@ const ALL_ROLES: UserRole[] = [
 
 const RBAC_MATRIX: Array<{ role: UserRole; scope: string }> = [
   { role: 'SUPER_ADMIN', scope: 'Full system access, staff accounts, activity logs & security settings' },
-  { role: 'MEDICAL_ADMIN', scope: 'Medical oversight, staff, reports, alerts & team accounts' },
   { role: 'DOCTOR', scope: 'Full patient medical records, vitals, clinical notes, beds & prescribing' },
   { role: 'NURSE', scope: 'Patient triage, vitals, medicine dispensing & controlled-med co-sign' },
   { role: 'DISPATCHER', scope: 'Alerts, ambulances, equipment & stations (patient records hidden)' },
@@ -184,7 +182,7 @@ export function UserRoleManagementPage() {
           value={users.length}
           icon="groups"
           footerLeft="Access Levels"
-          footerRight="6 Roles"
+          footerRight="5 Roles"
         />
         <KpiCard
           label="Active Accounts"
@@ -242,9 +240,7 @@ export function UserRoleManagementPage() {
                 ) : (
                   users.map((acct) => {
                     const isSelf = acct.id === currentUser?.id;
-                    const lockedForMedicalAdmin =
-                      currentUser?.role === 'MEDICAL_ADMIN' &&
-                      acct.role === 'SUPER_ADMIN';
+                    const lockedForMedicalAdmin = false;
 
                     return (
                       <tr key={acct.id} className="hover:bg-surface-container-low/40">

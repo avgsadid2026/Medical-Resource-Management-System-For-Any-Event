@@ -39,10 +39,9 @@ export function NurseManagementPage() {
   const [vhfCallsign, setVhfCallsign] = useState('');
   const [isRapidResponder, setIsRapidResponder] = useState(false);
 
-  const canCreate = hasRole(user?.role, ['SUPER_ADMIN', 'MEDICAL_ADMIN']);
+  const canCreate = hasRole(user?.role, ['SUPER_ADMIN']);
   const canUpdate = hasRole(user?.role, [
     'SUPER_ADMIN',
-    'MEDICAL_ADMIN',
     'NURSE',
     'DISPATCHER',
   ]);

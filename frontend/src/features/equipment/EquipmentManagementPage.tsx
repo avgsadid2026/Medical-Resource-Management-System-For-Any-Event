@@ -45,12 +45,10 @@ export function EquipmentManagementPage() {
 
   const canRegister = hasRole(user?.role, [
     'SUPER_ADMIN',
-    'MEDICAL_ADMIN',
     'DISPATCHER',
   ]);
   const canUpdate = hasRole(user?.role, [
     'SUPER_ADMIN',
-    'MEDICAL_ADMIN',
     'NURSE',
     'DISPATCHER',
   ]);
