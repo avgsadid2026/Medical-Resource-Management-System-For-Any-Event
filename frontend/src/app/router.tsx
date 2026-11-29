@@ -52,7 +52,7 @@ function ProtectedShell() {
             className="w-12 h-12 rounded-2xl object-cover shadow-md ring-1 ring-white/50"
           />
           <p className="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">
-            Verifying Command Session...
+            Loading MEDIJIGS...
           </p>
         </div>
       </div>

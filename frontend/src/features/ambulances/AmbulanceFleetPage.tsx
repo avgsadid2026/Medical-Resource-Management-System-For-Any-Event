@@ -168,9 +168,9 @@ export function AmbulanceFleetPage() {
   return (
     <div className="flex flex-col gap-space-lg">
       <PageHeader
-        breadcrumbs={['Resources & Logistics', 'Ambulance Fleet']}
-        title="Ambulance Fleet & Rapid Transit Command"
-        subtitle="Manage standby ambulances, crew assignments, and patient transfer dispatches."
+        breadcrumbs={['Supplies & Vehicles', 'Ambulances']}
+        title="Ambulances"
+        subtitle="See ready ambulances, driver details, and hospital trips."
         actions={
           <div className="flex items-center gap-2">
             {canManage && (
@@ -207,30 +207,30 @@ export function AmbulanceFleetPage() {
           label="Total Ambulances"
           value={ambulances.length}
           icon="airport_shuttle"
-          footerLeft="University Fleet"
-          footerRight="All Units"
+          footerLeft="Event Fleet"
+          footerRight="All Vehicles"
         />
         <KpiCard
-          label="Available Ambulances"
+          label="Ready Now"
           value={standbyUnits.length}
           icon="check_circle"
-          footerLeft="Standby Ready"
-          footerRight="Campus Bays"
+          footerLeft="Available"
+          footerRight="Waiting"
         />
         <KpiCard
-          label="On Duty / Dispatched"
+          label="On the Way"
           value={ambulances.filter((a) => a.status !== 'STANDBY').length}
           critical={ambulances.some((a) => a.status === 'EN_ROUTE')}
           icon="emergency_share"
-          footerLeft="In Mission"
-          footerRight="Active Transit"
+          footerLeft="Busy"
+          footerRight="On Road"
         />
         <KpiCard
-          label="Hospital Dispatches"
+          label="Hospital Trips"
           value={dispatches.length}
           icon="local_hospital"
           footerLeft="Transfers"
-          footerRight="External Care"
+          footerRight="To Hospital"
         />
       </div>
 
@@ -363,7 +363,7 @@ export function AmbulanceFleetPage() {
       </div>
 
       {/* Register Unit Modal */}
-      <Modal open={unitOpen} title="Register Ambulance Unit" onClose={() => setUnitOpen(false)}>
+      <Modal open={unitOpen} title="Add Ambulance" onClose={() => setUnitOpen(false)}>
         <form
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
@@ -422,7 +422,7 @@ export function AmbulanceFleetPage() {
       </Modal>
 
       {/* Dispatch Modal */}
-      <Modal open={dispatchOpen} title="Dispatch Standby Ambulance" onClose={() => setDispatchOpen(false)}>
+      <Modal open={dispatchOpen} title="Send Ambulance" onClose={() => setDispatchOpen(false)}>
         {standbyUnits.length === 0 ? (
           <p className="text-error font-body-md">No standby ambulances available right now.</p>
         ) : (

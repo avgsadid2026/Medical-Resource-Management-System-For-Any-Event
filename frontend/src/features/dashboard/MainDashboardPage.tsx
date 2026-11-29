@@ -177,9 +177,9 @@ export function MainDashboardPage() {
     return (
       <div className="flex flex-col gap-5">
         <PageHeader
-          breadcrumbs={['MEDIJIGS', 'Volunteer Field Portal']}
-          title="Campus Medical Volunteer Hub"
-          subtitle="Report field incidents quickly to dispatch medical staff. Patient medical records remain strictly private."
+          breadcrumbs={['MEDIJIGS', 'Volunteer Home']}
+          title="Volunteer Help Desk"
+          subtitle="Report any medical problem quickly so doctors and nurses can help. Patient details stay private."
           actions={
             <div className="flex items-center gap-2.5">
               <Link
@@ -444,7 +444,7 @@ export function MainDashboardPage() {
           icon="stethoscope"
           value={kpis.doctorsOnDuty + (kpis.doctorsCodeRed ?? 0)}
           subValue={`/ ${kpis.doctorsTotal}`}
-          footerLeft={kpis.doctorsCodeRed ? `${kpis.doctorsCodeRed} Code Red` : 'All Stable'}
+          footerLeft={kpis.doctorsCodeRed ? `${kpis.doctorsCodeRed} In Emergency` : 'All Available'}
           footerRight={`${kpis.doctorsOnDuty} On Duty`}
         />
         <KpiCard
@@ -452,7 +452,7 @@ export function MainDashboardPage() {
           icon="group"
           value={kpis.nursesOnDuty + (kpis.nursesIntercepting ?? 0)}
           subValue={`/ ${kpis.nursesTotal}`}
-          footerLeft={kpis.nursesIntercepting ? `${kpis.nursesIntercepting} Intercepting` : 'Deployed'}
+          footerLeft={kpis.nursesIntercepting ? `${kpis.nursesIntercepting} Helping Now` : 'On Duty'}
           footerRight={`${kpis.nursesOnDuty} On Duty`}
           className="sm:col-span-2"
         />
@@ -464,11 +464,11 @@ export function MainDashboardPage() {
           footerRight="Live"
         />
         <KpiCard
-          label="Critical (P1)"
+          label="Very Urgent"
           icon="warning"
           value={kpis.criticalIncidents}
           critical
-          footerLeft="Immediate"
+          footerLeft="High Priority"
           footerRight={`${kpis.activeAlertCount} Alerts`}
         />
         <KpiCard
@@ -476,23 +476,23 @@ export function MainDashboardPage() {
           icon="airport_shuttle"
           value={kpis.ambulancesStandby}
           subValue={`/ ${kpis.ambulancesTotal}`}
-          footerLeft="Standby"
-          footerRight={`${kpis.ambulancesActive} Active`}
+          footerLeft="Ready Now"
+          footerRight={`${kpis.ambulancesActive} On Road`}
         />
         <KpiCard
-          label="Stock Alerts"
+          label="Low Medicine"
           icon="medication"
           value={kpis.lowStockCount}
           critical={kpis.lowStockCount > 0}
-          footerLeft="Below Par"
+          footerLeft="Running Low"
           footerRight={kpis.lowStockNames[0] ? kpis.lowStockNames[0].split(' ')[0] : 'OK'}
         />
         <KpiCard
           label="Equipment"
           icon="monitor_heart"
           value={`${kpis.equipmentReadinessPct}%`}
-          footerLeft="Ready"
-          footerRight={`${kpis.equipmentOperational} / ${kpis.equipmentTotal} Units`}
+          footerLeft="Working"
+          footerRight={`${kpis.equipmentOperational} / ${kpis.equipmentTotal} Items`}
         />
       </div>
 

@@ -206,9 +206,9 @@ export function MedicineInventoryPage() {
   return (
     <div className="flex flex-col gap-space-lg">
       <PageHeader
-        breadcrumbs={['Resources & Logistics', 'Medicine Inventory']}
-        title="Medicine & Pharmaceutical Inventory"
-        subtitle="Medicine stock levels across Central Depot and field stations, with tracked dispensing and two-person verification for controlled drugs."
+        breadcrumbs={['Supplies & Vehicles', 'Medicines']}
+        title="Medicines"
+        subtitle="Check medicine stock at the main store and medical booths, and track medicines given to patients."
         actions={
           <div className="flex items-center gap-2.5 flex-wrap">
             {canDispense && (
@@ -260,7 +260,7 @@ export function MedicineInventoryPage() {
       <ErrorBanner message={errorMsg} />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <KpiCard label="Total SKUs" value={medicines.length} icon="inventory_2" />
+        <KpiCard label="Medicine Types" value={medicines.length} icon="inventory_2" />
         <KpiCard
           label="Low / Critical Stock"
           value={medicines.filter((m) => m.stockStatus !== 'OPTIMAL').length}
@@ -268,12 +268,12 @@ export function MedicineInventoryPage() {
           icon="report"
         />
         <KpiCard
-          label="Controlled Items"
+          label="Special Medicines"
           value={medicines.filter((m) => m.isControlled).length}
           icon="lock"
         />
         <KpiCard
-          label="Total Dispensations"
+          label="Times Given"
           value={data?.totalDispensations ?? 0}
           icon="local_hospital"
         />
@@ -369,7 +369,7 @@ export function MedicineInventoryPage() {
       </div>
 
       {/* Add Medicine SKU Modal */}
-      <Modal open={skuModalOpen} title="Add Medicine SKU" onClose={() => setSkuModalOpen(false)}>
+      <Modal open={skuModalOpen} title="Add New Medicine" onClose={() => setSkuModalOpen(false)}>
         <form
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
@@ -452,7 +452,7 @@ export function MedicineInventoryPage() {
       </Modal>
 
       {/* Restock Batch Modal */}
-      <Modal open={restockOpen} title="Register / Restock Medicine Batch" onClose={() => setRestockOpen(false)}>
+      <Modal open={restockOpen} title="Add Medicine Stock" onClose={() => setRestockOpen(false)}>
         <form
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
@@ -522,7 +522,7 @@ export function MedicineInventoryPage() {
       {/* Transactional Dispense Modal */}
       <Modal
         open={dispenseOpen}
-        title="Dispense Medicine"
+        title="Give Medicine"
         onClose={() => setDispenseOpen(false)}
       >
         <form

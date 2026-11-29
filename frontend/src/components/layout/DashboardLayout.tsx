@@ -17,10 +17,10 @@ import { AppIcon } from '@/components/shared/AppIcon';
 import { cn } from '@/lib/utils';
 
 const SECTIONS = [
-  'CORE DISPATCH',
-  'CLINICAL & PATIENTS',
-  'RESOURCES & LOGISTICS',
-  'GOVERNANCE & AUDIT',
+  'MAIN',
+  'TEAM & PATIENTS',
+  'SUPPLIES & VEHICLES',
+  'ADMIN & REPORTS',
 ] as const;
 
 export function DashboardLayout() {
@@ -182,7 +182,7 @@ export function DashboardLayout() {
                 MEDIJIGS
               </span>
               <span className="font-sans text-[11px] text-slate-500 dark:text-slate-400 italic font-medium mt-1 leading-none">
-                The Whole Engine
+                Event Medical Helper
               </span>
             </div>
           </div>
@@ -366,7 +366,7 @@ export function DashboardLayout() {
             <div className="emrms-glass-subpanel hidden sm:flex items-center gap-2 px-3 py-1 rounded-full">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
               <span className="font-sans text-[11.5px] font-bold text-slate-800 dark:text-white uppercase tracking-wider truncate">
-                Campus Medical Command
+                Event Medical Center
               </span>
             </div>
           </div>

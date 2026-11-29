@@ -522,9 +522,9 @@ export function NoticeBoardPage() {
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        breadcrumbs={['Core Dispatch', 'Notice Board']}
-        title="Campus Medical Notice Board"
-        subtitle="Real-time team announcements, emergency dispatch briefings, and shift coordination updates."
+        breadcrumbs={['Main', 'Notice Board']}
+        title="Notice Board"
+        subtitle="Team announcements, urgent updates, and shift notices."
         actions={
           <div className="flex items-center gap-2 flex-wrap">
             {unreadNotices.length > 0 && (
@@ -575,7 +575,7 @@ export function NoticeBoardPage() {
           footerRight={unreadNotices.length > 0 ? 'Needs Review' : 'All Read'}
         />
         <KpiCard
-          label="Emergency Dispatches"
+          label="Urgent Notices"
           value={emergencyCount}
           critical={unreadEmergencyCount > 0}
           icon="e911_emergency"
@@ -585,7 +585,7 @@ export function NoticeBoardPage() {
           footerRight={`${unreadEmergencyCount} Pending`}
         />
         <KpiCard
-          label="Acknowledged"
+          label="Read"
           value={notices.filter((n) => readIds.has(n.id)).length}
           icon="done_all"
           footerLeft="Read by you"
@@ -691,7 +691,7 @@ export function NoticeBoardPage() {
       )}
 
       {/* Create Notice Modal */}
-      <Modal open={createOpen} title="Publish New In-App Notice" onClose={() => setCreateOpen(false)}>
+      <Modal open={createOpen} title="Post New Notice" onClose={() => setCreateOpen(false)}>
         <form
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
@@ -783,7 +783,7 @@ export function NoticeBoardPage() {
       </Modal>
 
       {/* Edit Notice Modal */}
-      <Modal open={editOpen} title="Edit In-App Notice" onClose={() => setEditOpen(false)}>
+      <Modal open={editOpen} title="Edit Notice" onClose={() => setEditOpen(false)}>
         <form
           onSubmit={(e: FormEvent) => {
             e.preventDefault();

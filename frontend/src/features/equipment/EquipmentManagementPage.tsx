@@ -115,9 +115,9 @@ export function EquipmentManagementPage() {
   return (
     <div className="flex flex-col gap-space-lg">
       <PageHeader
-        breadcrumbs={['Resources & Logistics', 'Medical Equipment']}
-        title="Medical Equipment & Asset Control"
-        subtitle="Track AEDs, patient monitors, oxygen concentrators, suction units, battery checks, and manual inspections."
+        breadcrumbs={['Supplies & Vehicles', 'Equipment']}
+        title="Medical Equipment"
+        subtitle="Track emergency kits, heart monitors, oxygen devices, battery levels, and safety checks."
         actions={
           canRegister && (
             <button
@@ -135,7 +135,7 @@ export function EquipmentManagementPage() {
       <ErrorBanner message={errorMsg} />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <KpiCard label="Total Assets" value={items.length} icon="medical_services" />
+        <KpiCard label="Total Items" value={items.length} icon="medical_services" />
         <KpiCard
           label="AED Units"
           value={items.filter((i) => i.category === 'AED').length}
@@ -148,7 +148,7 @@ export function EquipmentManagementPage() {
           icon="battery_alert"
         />
         <KpiCard
-          label="Operational"
+          label="Working"
           value={
             items.filter((i) => i.status === 'OPERATIONAL' || i.status === 'IN_USE').length
           }
@@ -280,7 +280,7 @@ export function EquipmentManagementPage() {
         </div>
       </div>
 
-      <Modal open={open} title="Register Medical Equipment" onClose={() => setOpen(false)}>
+      <Modal open={open} title="Add Equipment" onClose={() => setOpen(false)}>
         <form
           onSubmit={(e: FormEvent) => {
             e.preventDefault();

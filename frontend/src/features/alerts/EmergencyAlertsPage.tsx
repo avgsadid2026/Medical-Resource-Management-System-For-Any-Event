@@ -127,9 +127,9 @@ export function EmergencyAlertsPage() {
       )}
 
       <PageHeader
-        breadcrumbs={['Core Dispatch', 'Emergency Alerts']}
-        title="Emergency Alerts & Command Queue"
-        subtitle="Real-time emergency alerts, response tracking, and target response times."
+        breadcrumbs={['Main', 'Emergency Alerts']}
+        title="Emergency Alerts"
+        subtitle="See urgent alerts, track who responded, and check response times."
         actions={
           canBroadcast && (
             <button
@@ -138,7 +138,7 @@ export function EmergencyAlertsPage() {
               className="flex items-center gap-1.5 px-4 py-2.5 bg-error text-on-error rounded-xl font-sans text-[12px] font-bold uppercase tracking-wider shadow-sm hover:opacity-90 transition-opacity"
             >
               <Megaphone className="w-4 h-4 text-white" />
-              <span>Trigger Alert / Broadcast</span>
+              <span>Send Emergency Alert</span>
             </button>
           )
         }
@@ -146,22 +146,22 @@ export function EmergencyAlertsPage() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         <KpiCard
-          label="Active P1 Critical"
+          label="Very Urgent"
           value={p1Unresolved.length}
           critical={p1Unresolved.length > 0}
           icon="e911_emergency"
         />
         <KpiCard
-          label="Total Unresolved"
+          label="Pending Alerts"
           value={unresolved.length}
           icon="notifications_active"
         />
         <KpiCard
-          label="Resolved Alerts"
+          label="Solved Alerts"
           value={alerts.filter((a) => a.status === 'RESOLVED').length}
           icon="check_circle"
         />
-        <KpiCard label="Auto-Refresh" value="5s" subValue="Auto Sync" icon="sync" />
+        <KpiCard label="Auto-Refresh" value="5s" subValue="Live" icon="sync" />
       </div>
 
       {/* Filter Bar */}
@@ -309,7 +309,7 @@ export function EmergencyAlertsPage() {
 
       <Modal
         open={modalOpen}
-        title="Trigger Emergency Alert / Broadcast"
+        title="Send Emergency Alert"
         onClose={() => setModalOpen(false)}
       >
         <ErrorBanner message={errorMsg} />

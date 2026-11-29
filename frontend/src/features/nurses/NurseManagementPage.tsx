@@ -107,9 +107,9 @@ export function NurseManagementPage() {
   return (
     <div className="flex flex-col gap-space-lg">
       <PageHeader
-        breadcrumbs={['Clinical Workforce', 'Nurse Management']}
-        title="Nurse Management & Field Triage Roster"
-        subtitle="Track nursing deployments, VHF radio callsigns, rapid field responders, and station coverage."
+        breadcrumbs={['Team & Patients', 'Nurses']}
+        title="Nurses"
+        subtitle="View and manage nurses, radio IDs, quick-response helpers, and medical booths."
         actions={
           canCreate && (
             <button
@@ -134,12 +134,12 @@ export function NurseManagementPage() {
           icon="check_circle"
         />
         <KpiCard
-          label="Rapid Responders"
+          label="Quick Response"
           value={nurses.filter((n) => n.isRapidResponder).length}
           icon="emergency"
         />
         <KpiCard
-          label="Intercepting"
+          label="Helping Now"
           value={nurses.filter((n) => n.dutyStatus === 'INTERCEPTING').length}
           critical={nurses.some((n) => n.dutyStatus === 'INTERCEPTING')}
           icon="directions_run"
@@ -253,7 +253,7 @@ export function NurseManagementPage() {
         </div>
       </div>
 
-      <Modal open={open} title="Register Clinical Nurse" onClose={() => setOpen(false)}>
+      <Modal open={open} title="Add Nurse" onClose={() => setOpen(false)}>
         <form
           onSubmit={(e: FormEvent) => {
             e.preventDefault();

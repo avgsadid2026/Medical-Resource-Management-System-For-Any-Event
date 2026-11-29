@@ -542,7 +542,7 @@ export function PatientDetailsPage() {
       </div>
 
       {/* Record Basic Vitals Modal */}
-      <Modal open={vitalsOpen} title="Record Basic Vital Signs" onClose={() => setVitalsOpen(false)}>
+      <Modal open={vitalsOpen} title="Add Health Check (Vitals)" onClose={() => setVitalsOpen(false)}>
         <form
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
@@ -667,7 +667,7 @@ export function PatientDetailsPage() {
       </Modal>
 
       {/* Doctor's Observation & Treatment Modal */}
-      <Modal open={noteOpen} title="Doctor's Clinical Observation & Treatment" onClose={() => setNoteOpen(false)}>
+      <Modal open={noteOpen} title="Doctor's Notes & Treatment" onClose={() => setNoteOpen(false)}>
         <form
           onSubmit={(e: FormEvent) => {
             e.preventDefault();

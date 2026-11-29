@@ -140,7 +140,7 @@ export function IncidentManagementPage() {
   return (
     <div className="flex flex-col gap-space-lg">
       <PageHeader
-        breadcrumbs={['Core Dispatch', 'Incident Management']}
+        breadcrumbs={['Main', 'Incidents']}
         title={
           isVolunteer
             ? 'My Campus Incident Reports'
@@ -201,7 +201,7 @@ export function IncidentManagementPage() {
           icon="vital_signs"
         />
         <KpiCard
-          label="P1 Critical"
+          label="Very Urgent"
           value={
             incidents.filter(
               (i) => i.triagePriority === 'P1_IMMEDIATE' && i.status !== 'DISCHARGED'

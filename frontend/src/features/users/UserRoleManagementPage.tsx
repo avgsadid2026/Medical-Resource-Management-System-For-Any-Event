@@ -155,9 +155,9 @@ export function UserRoleManagementPage() {
   return (
     <div className="space-y-space-lg">
       <PageHeader
-        breadcrumbs={['MEDIJIGS', 'GOVERNANCE & AUDIT', 'USER & ROLE MANAGEMENT']}
-        title="User Accounts & Role Permissions"
-        subtitle="Deactivating an account keeps past medical records intact and immediately signs the user out."
+        breadcrumbs={['MEDIJIGS', 'ADMIN & REPORTS', 'USERS & ROLES']}
+        title="Users & Roles"
+        subtitle="Manage staff accounts and choose what each role can see or do."
         actions={
           <button
             type="button"
@@ -411,7 +411,7 @@ export function UserRoleManagementPage() {
       {/* Provision Account Modal */}
       <Modal
         open={modalOpen}
-        title="Provision New Staff / Volunteer Account"
+        title="Add New User Account"
         onClose={() => setModalOpen(false)}
       >
         <form onSubmit={handleCreate} className="space-y-4">

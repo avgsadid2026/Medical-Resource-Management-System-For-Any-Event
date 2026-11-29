@@ -14,10 +14,10 @@ export interface NavItem {
   path: string;
   icon: string;
   section:
-    | 'CORE DISPATCH'
-    | 'CLINICAL & PATIENTS'
-    | 'RESOURCES & LOGISTICS'
-    | 'GOVERNANCE & AUDIT';
+    | 'MAIN'
+    | 'TEAM & PATIENTS'
+    | 'SUPPLIES & VEHICLES'
+    | 'ADMIN & REPORTS';
   allowedRoles: UserRole[];
   showAlertBadge?: boolean;
 }
@@ -50,102 +50,102 @@ const GOVERNANCE_ROLES: UserRole[] = ['SUPER_ADMIN', 'MEDICAL_ADMIN'];
 
 export const NAV_ITEMS: NavItem[] = [
   {
-    label: 'Main Dashboard',
+    label: 'Dashboard',
     path: '/dashboard',
     icon: 'grid_view',
-    section: 'CORE DISPATCH',
+    section: 'MAIN',
     allowedRoles: ALL_ROLES,
   },
   {
     label: 'Notice Board',
     path: '/notices',
     icon: 'campaign',
-    section: 'CORE DISPATCH',
+    section: 'MAIN',
     allowedRoles: ALL_ROLES,
   },
   {
     label: 'Emergency Alerts',
     path: '/alerts',
     icon: 'warning',
-    section: 'CORE DISPATCH',
+    section: 'MAIN',
     allowedRoles: STAFF_ROLES,
     showAlertBadge: true,
   },
   {
-    label: 'Incident Management',
+    label: 'Incidents',
     path: '/incidents',
     icon: 'assignment_late',
-    section: 'CORE DISPATCH',
+    section: 'MAIN',
     allowedRoles: ALL_ROLES,
   },
   {
-    label: 'Doctor Management',
+    label: 'Doctors',
     path: '/doctors',
     icon: 'stethoscope',
-    section: 'CLINICAL & PATIENTS',
+    section: 'TEAM & PATIENTS',
     allowedRoles: STAFF_ROLES,
   },
   {
-    label: 'Nurse Management',
+    label: 'Nurses',
     path: '/nurses',
     icon: 'group',
-    section: 'CLINICAL & PATIENTS',
+    section: 'TEAM & PATIENTS',
     allowedRoles: STAFF_ROLES,
   },
   {
-    label: 'Patient Records',
+    label: 'Patients',
     path: '/patients',
     icon: 'account_circle',
-    section: 'CLINICAL & PATIENTS',
+    section: 'TEAM & PATIENTS',
     allowedRoles: CLINICAL_ROLES,
   },
   {
-    label: 'Medicine Inventory',
+    label: 'Medicines',
     path: '/medicines',
     icon: 'medication',
-    section: 'RESOURCES & LOGISTICS',
+    section: 'SUPPLIES & VEHICLES',
     allowedRoles: STAFF_ROLES,
   },
   {
-    label: 'Medical Equipment',
+    label: 'Equipment',
     path: '/equipment',
     icon: 'medical_services',
-    section: 'RESOURCES & LOGISTICS',
+    section: 'SUPPLIES & VEHICLES',
     allowedRoles: STAFF_ROLES,
   },
   {
-    label: 'Ambulance Fleet',
+    label: 'Ambulances',
     path: '/ambulances',
     icon: 'airport_shuttle',
-    section: 'RESOURCES & LOGISTICS',
+    section: 'SUPPLIES & VEHICLES',
     allowedRoles: STAFF_ROLES,
   },
   {
-    label: 'Reports & Analytics',
+    label: 'Reports',
     path: '/reports',
     icon: 'analytics',
-    section: 'GOVERNANCE & AUDIT',
+    section: 'ADMIN & REPORTS',
     allowedRoles: STAFF_ROLES,
   },
   {
-    label: 'Activity & Audit Logs',
+    label: 'Activity History',
     path: '/audit-logs',
     icon: 'history',
-    section: 'GOVERNANCE & AUDIT',
+    section: 'ADMIN & REPORTS',
     allowedRoles: GOVERNANCE_ROLES,
   },
   {
-    label: 'User & Roles',
+    label: 'Users & Roles',
     path: '/users',
     icon: 'admin_panel_settings',
-    section: 'GOVERNANCE & AUDIT',
+    section: 'ADMIN & REPORTS',
     allowedRoles: GOVERNANCE_ROLES,
   },
   {
     label: 'Settings',
     path: '/settings',
     icon: 'tune',
-    section: 'GOVERNANCE & AUDIT',
+    section: 'ADMIN & REPORTS',
     allowedRoles: GOVERNANCE_ROLES,
   },
 ];

@@ -80,9 +80,9 @@ export function ReportsAnalyticsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        breadcrumbs={['MEDIJIGS', 'GOVERNANCE & AUDIT', 'REPORTS & ANALYTICS']}
-        title="Reports & Operational Analytics"
-        subtitle="Live summaries across patient care, triage priorities, incident activity, and medicine usage."
+        breadcrumbs={['MEDIJIGS', 'ADMIN & REPORTS', 'REPORTS']}
+        title="Reports & Summary"
+        subtitle="Live numbers for patients treated, emergency priority levels, incidents, and medicines used."
         actions={
           <div className="flex items-center flex-wrap gap-2.5">
             {canExportIncidents && (
@@ -130,18 +130,18 @@ export function ReportsAnalyticsPage() {
           {/* Top KPI Row */}
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <KpiCard
-              label="Total Medical Encounters"
+              label="Total Patients Treated"
               value={data.summary.totalEncounters}
               icon="assignment"
               footerLeft="Discharged on site"
               footerRight={`${data.summary.discharged} cases`}
             />
             <KpiCard
-              label="On-Site Resolution Rate"
+              label="Treated on Site"
               value={`${data.summary.resolutionRatePct}%`}
               icon="verified"
               progressPct={data.summary.resolutionRatePct}
-              footerLeft="Target benchmark"
+              footerLeft="Goal"
               footerRight=">= 80%"
             />
             <KpiCard
@@ -152,7 +152,7 @@ export function ReportsAnalyticsPage() {
               footerRight="Logged"
             />
             <KpiCard
-              label="Medicine Units Dispensed"
+              label="Medicines Given"
               value={data.summary.totalMedicineUnitsDispensed}
               icon="medication"
               footerLeft="Controlled dual-verified"

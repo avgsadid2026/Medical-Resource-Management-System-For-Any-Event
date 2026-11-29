@@ -523,7 +523,7 @@ export function LoginPage() {
                   htmlFor="med-id"
                   className="font-label-sm text-[10.5px] text-slate-300 uppercase tracking-wider font-semibold"
                 >
-                  Staff Email or Institutional ID
+                  Email or Staff ID
                 </label>
                 <div className="relative flex items-center rounded-xl bg-white/[0.03] border border-white/10 hover:border-purple-500/30 focus-within:border-purple-400 focus-within:bg-black/40 focus-within:ring-2 focus-within:ring-purple-500/25 focus-within:shadow-[0_0_16px_rgba(168,85,247,0.22)] transition-all duration-200">
                   <span className="absolute left-3 material-symbols-outlined text-[16px] text-purple-300/60 pointer-events-none">
@@ -586,11 +586,11 @@ export function LoginPage() {
                     className="w-3.5 h-3.5 rounded accent-purple-500 cursor-pointer"
                   />
                   <span className="font-body-sm text-[11.5px] text-slate-300">
-                    Remember terminal for 12 hours
+                    Keep me logged in for 12 hours
                   </span>
                 </label>
                 <span className="font-label-sm text-[9.5px] font-semibold text-purple-300 bg-purple-950/60 border border-purple-500/30 px-2 py-0.5 rounded-full">
-                  PROTECTED SESSION
+                  SAFE LOGIN
                 </span>
               </div>
 

@@ -157,9 +157,9 @@ export function SystemSettingsPage() {
   return (
     <div className="space-y-space-lg">
       <PageHeader
-        breadcrumbs={['MEDIJIGS', 'GOVERNANCE & AUDIT', 'SYSTEM SETTINGS']}
-        title="System Configuration & Event Parameters"
-        subtitle="Manage event details, emergency response targets, and auto-refresh & session settings."
+        breadcrumbs={['MEDIJIGS', 'ADMIN & REPORTS', 'SETTINGS']}
+        title="Settings"
+        subtitle="Change event details, response time goals, theme, and auto-refresh settings."
       />
 
       <ErrorBanner

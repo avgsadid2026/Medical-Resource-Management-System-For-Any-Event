@@ -93,9 +93,9 @@ export function PatientDirectoryPage() {
   return (
     <div className="flex flex-col gap-space-lg">
       <PageHeader
-        breadcrumbs={['Clinical & Patients', 'Patient Records']}
-        title="Patient EHR Directory"
-        subtitle="Restricted clinical access (Medical Admin, Doctor, Nurse). Click any patient to open their full medical record."
+        breadcrumbs={['Team & Patients', 'Patients']}
+        title="Patient Records"
+        subtitle="Private patient list (for Medical Admin, Doctor, and Nurse only). Click a patient to open their full record."
         actions={
           <button
             type="button"
@@ -192,7 +192,7 @@ export function PatientDirectoryPage() {
         </div>
       </div>
 
-      <Modal open={open} title="Register Patient (Simplified Field Intake)" onClose={() => setOpen(false)}>
+      <Modal open={open} title="Add New Patient" onClose={() => setOpen(false)}>
         <ErrorBanner message={errorMsg} />
         <form onSubmit={handleSubmit} className="flex flex-col gap-3 font-body-sm text-body-sm">
           <div>

@@ -166,9 +166,9 @@ export function ActivityAuditLogsPage() {
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        breadcrumbs={['Governance & Audit', 'Activity Log']}
-        title="Staff Activity & Audit History"
-        subtitle="A clear, chronological timeline of medical actions, patient updates, dispatches, and system changes across the team."
+        breadcrumbs={['Admin & Reports', 'Activity History']}
+        title="Activity History"
+        subtitle="A simple list of recent actions, patient updates, and changes made by the team."
         actions={
           <a
             href={getExportUrl('audit')}
@@ -185,32 +185,32 @@ export function ActivityAuditLogsPage() {
       {/* Friendly Summary KPI Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         <KpiCard
-          label="Total Recorded Actions"
+          label="Total Actions"
           value={stats?.totalEvents ?? 0}
           icon="history"
-          footerLeft="Activity timeline"
+          footerLeft="All activity"
           footerRight="All Staff"
         />
         <KpiCard
-          label="Staff Currently Online"
+          label="Staff Online Now"
           value={stats?.activeSessionsCount ?? 0}
           icon="group"
-          footerLeft="Active sessions"
-          footerRight="Logged In"
+          footerLeft="Signed in"
+          footerRight="Active"
         />
         <KpiCard
-          label="Medicine Co-Signs"
+          label="Medicine Checks"
           value={stats?.controlledMedCount ?? 0}
           icon="verified_user"
-          footerLeft="Dual-checked"
+          footerLeft="Two-staff check"
           footerRight="Verified"
         />
         <KpiCard
-          label="History Protection"
+          label="History Safety"
           value="Safe"
           icon="check_circle"
-          footerLeft="Tamper-proof"
-          footerRight="Read-Only"
+          footerLeft="Cannot be edited"
+          footerRight="View Only"
         />
       </div>
 

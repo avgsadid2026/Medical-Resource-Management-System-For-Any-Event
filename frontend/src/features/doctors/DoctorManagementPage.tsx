@@ -110,9 +110,9 @@ export function DoctorManagementPage() {
   return (
     <div className="flex flex-col gap-space-lg">
       <PageHeader
-        breadcrumbs={['Clinical Workforce', 'Doctor Management']}
-        title="Doctor Management & Clinical Duty Roster"
-        subtitle="Manage attending physicians, station assignments, lead doctor designations, and live duty status."
+        breadcrumbs={['Team & Patients', 'Doctors']}
+        title="Doctors"
+        subtitle="View and manage doctors, their assigned booths, team leaders, and duty status."
         actions={
           canCreate && (
             <button
@@ -130,20 +130,20 @@ export function DoctorManagementPage() {
       <ErrorBanner message={errorMsg} />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <KpiCard label="Total Physicians" value={doctors.length} icon="badge" />
+        <KpiCard label="Total Doctors" value={doctors.length} icon="badge" />
         <KpiCard
           label="Active On-Duty"
           value={doctors.filter((d) => d.dutyStatus === 'ON_DUTY').length}
           icon="stethoscope"
         />
         <KpiCard
-          label="Code Red Responding"
+          label="In Emergency"
           value={doctors.filter((d) => d.dutyStatus === 'CODE_RED').length}
           critical={doctors.some((d) => d.dutyStatus === 'CODE_RED')}
           icon="ecg_heart"
         />
         <KpiCard
-          label="Station Leads"
+          label="Booth Leaders"
           value={doctors.filter((d) => d.isStationLead).length}
           icon="verified_user"
         />
@@ -273,7 +273,7 @@ export function DoctorManagementPage() {
         </div>
       </div>
 
-      <Modal open={open} title="Register Attending Physician" onClose={() => setOpen(false)}>
+      <Modal open={open} title="Add Doctor" onClose={() => setOpen(false)}>
         <form
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
