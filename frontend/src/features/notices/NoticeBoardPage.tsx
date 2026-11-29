@@ -94,7 +94,7 @@ export function NoticeBoardPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Quick Emergency Alert form states
-  const [alertSeverity, setAlertSeverity] = useState<'P1_CRITICAL' | 'P2_URGENT' | 'P3_ADVISORY'>('P1_CRITICAL');
+  const [alertSeverity, setAlertSeverity] = useState<'P2_URGENT' | 'P3_ADVISORY'>('P2_URGENT');
   const [alertTitle, setAlertTitle] = useState('');
   const [alertLocation, setAlertLocation] = useState('');
   const [alertDesc, setAlertDesc] = useState('');
@@ -743,7 +743,7 @@ export function NoticeBoardPage() {
                               : 'bg-blue-600 text-white'
                           )}
                         >
-                          {isP1 ? 'Very Urgent' : isP2 ? 'Urgent' : 'Info'}
+                          {isP1 || isP2 ? 'Urgent' : 'Info'}
                         </span>
                         <span className="font-sans text-[13px] font-bold text-on-surface truncate">
                           {alert.title}
@@ -1086,12 +1086,11 @@ export function NoticeBoardPage() {
               value={alertSeverity}
               onChange={(e) =>
                 setAlertSeverity(
-                  e.target.value as 'P1_CRITICAL' | 'P2_URGENT' | 'P3_ADVISORY'
+                  e.target.value as 'P2_URGENT' | 'P3_ADVISORY'
                 )
               }
             >
-              <option value="P1_CRITICAL">Very Urgent (Immediate Help)</option>
-              <option value="P2_URGENT">Urgent (Fast Response)</option>
+              <option value="P2_URGENT">Urgent</option>
               <option value="P3_ADVISORY">General Alert</option>
             </GlassSelect>
           </div>
