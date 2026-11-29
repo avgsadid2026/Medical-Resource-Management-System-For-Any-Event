@@ -234,7 +234,7 @@ export function EmergencyAlertsPage() {
                   <div className="flex items-center justify-between gap-2 pt-3 border-t border-outline-variant/30">
                     <span className="font-sans text-[11.5px] text-outline">
                       {alert.acknowledgedBy
-                        ? `Ack by: ${alert.acknowledgedBy.fullName}`
+                        ? `Seen by: ${alert.acknowledgedBy.fullName}`
                         : `By: ${alert.createdBy?.fullName ?? 'System'}`}
                     </span>
                     <div className="flex items-center gap-2">
@@ -244,7 +244,7 @@ export function EmergencyAlertsPage() {
                           onClick={() => ackMutation.mutate(alert.id)}
                           className="px-3 py-1.5 bg-primary hover:bg-primary-hover text-on-primary rounded-xl font-sans text-[11.5px] font-semibold uppercase tracking-wider shadow-xs transition-colors"
                         >
-                          Acknowledge
+                          Mark Seen
                         </button>
                       )}
                       {alert.status !== 'RESOLVED' && (

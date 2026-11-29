@@ -349,7 +349,7 @@ export function NoticeBoardPage() {
               ) : (
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-sans text-[10.5px] font-semibold bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-400/30">
                   <Check className="w-3 h-3" />
-                  Acknowledged
+                  Read
                 </span>
               )}
 
@@ -443,7 +443,7 @@ export function NoticeBoardPage() {
                 type="button"
                 onClick={() => markAsRead(notice.id)}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-sans text-[12px] font-semibold shadow-xs transition-colors"
-                title="Acknowledge and mark this notice as read"
+                title="Mark this notice as read"
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>Mark as Read</span>
@@ -532,7 +532,7 @@ export function NoticeBoardPage() {
                 title="Mark all active announcements as read"
               >
                 <CheckCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <span>Acknowledge All ({unreadNotices.length})</span>
+                <span>Mark All Read ({unreadNotices.length})</span>
               </button>
             )}
 
@@ -577,7 +577,7 @@ export function NoticeBoardPage() {
           critical={unreadEmergencyCount > 0}
           icon="e911_emergency"
           footerLeft={
-            unreadEmergencyCount > 0 ? 'Active Unread' : 'All Acknowledged'
+            unreadEmergencyCount > 0 ? 'Active Unread' : 'All Read'
           }
           footerRight={`${unreadEmergencyCount} Pending`}
         />
@@ -654,7 +654,7 @@ export function NoticeBoardPage() {
                 </h2>
               </div>
               <span className="font-sans text-[12px] text-on-surface-variant">
-                Requires your acknowledgement
+                Not read yet
               </span>
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -668,7 +668,7 @@ export function NoticeBoardPage() {
               <div className="flex items-center gap-2">
                 <CheckCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 <h2 className="font-headline text-[13.5px] uppercase tracking-wider font-bold text-on-surface-variant">
-                  Acknowledged &amp; Read History ({readFiltered.length})
+                  Read Notices ({readFiltered.length})
                 </h2>
               </div>
               <span className="font-sans text-[12px] text-outline">
