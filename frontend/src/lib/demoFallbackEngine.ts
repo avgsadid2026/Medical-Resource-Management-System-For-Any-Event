@@ -1,7 +1,7 @@
 import type { ApiMeta, AuthUser, UserRole } from '@/types/emrms';
 
-const STORAGE_KEY = 'medijigs_cloud_demo_db_v2';
-const SESSION_USER_KEY = 'medijigs_cloud_session_user_v2';
+const STORAGE_KEY = 'medijigs_cloud_demo_db_v3';
+const SESSION_USER_KEY = 'medijigs_cloud_session_user_v3';
 
 const DEFAULT_ROLE_PASSWORDS: Record<string, string> = {
   'admin@baust-demo.edu.bd': 'Admin@Medijigs#2026',
@@ -227,7 +227,7 @@ function buildInitialDemoDb(): DemoDb {
         id: 'u-admin',
         email: 'admin@baust-demo.edu.bd',
         staffCode: 'ADM-01',
-        fullName: 'SysAdmin Rafiqul Islam',
+        fullName: 'MD. Sadid Ahmed',
         role: 'SUPER_ADMIN',
         isActive: true,
         lastLoginAt: isoAgo(5),
@@ -237,7 +237,7 @@ function buildInitialDemoDb(): DemoDb {
         id: 'u-coord',
         email: 'e.vance@baust-demo.edu.bd',
         staffCode: 'CMD-01',
-        fullName: 'Dr. Elena Vance',
+        fullName: 'Dr. Mahfuzur Rahman',
         role: 'MEDICAL_ADMIN',
         isActive: true,
         lastLoginAt: isoAgo(2),
@@ -561,7 +561,7 @@ function buildInitialDemoDb(): DemoDb {
           incidentCode: 'INC-2025-001',
           triagePriority: 'P1_IMMEDIATE',
         },
-        createdBy: { fullName: 'Dr. Elena Vance', role: 'MEDICAL_ADMIN' },
+        createdBy: { fullName: 'Dr. Mahfuzur Rahman', role: 'MEDICAL_ADMIN' },
         acknowledgedBy: null,
       },
       {
@@ -592,7 +592,7 @@ function buildInitialDemoDb(): DemoDb {
         isPublished: true,
         createdAt: isoAgo(22),
         updatedAt: isoAgo(22),
-        authorName: 'Dr. Elena Vance',
+        authorName: 'Dr. Mahfuzur Rahman',
         authorRole: 'MEDICAL_ADMIN',
       },
       {
@@ -618,7 +618,7 @@ function buildInitialDemoDb(): DemoDb {
         isPublished: true,
         createdAt: isoAgo(140),
         updatedAt: isoAgo(140),
-        authorName: 'SysAdmin Rafiqul Islam',
+        authorName: 'MD. Sadid Ahmed',
         authorRole: 'SUPER_ADMIN',
       },
     ],
@@ -780,7 +780,7 @@ function buildInitialDemoDb(): DemoDb {
         createdAt: isoAgo(18),
         actor: {
           id: 'u-coord',
-          fullName: 'Dr. Elena Vance',
+          fullName: 'Dr. Mahfuzur Rahman',
           email: 'e.vance@baust-demo.edu.bd',
           role: 'MEDICAL_ADMIN',
         },
@@ -850,7 +850,7 @@ function buildInitialDemoDb(): DemoDb {
           advisoryLevel: 'Heat Advisory Level 2',
         },
         updatedAt: isoAgo(20),
-        updatedBy: { fullName: 'Dr. Elena Vance' },
+        updatedBy: { fullName: 'Dr. Mahfuzur Rahman' },
       },
       {
         id: 'set-2',
@@ -862,7 +862,7 @@ function buildInitialDemoDb(): DemoDb {
           p3TargetSec: 900,
         },
         updatedAt: isoAgo(120),
-        updatedBy: { fullName: 'SysAdmin Rafiqul Islam' },
+        updatedBy: { fullName: 'MD. Sadid Ahmed' },
       },
       {
         id: 'set-3',
@@ -874,7 +874,7 @@ function buildInitialDemoDb(): DemoDb {
           sessionTimeoutHours: 8,
         },
         updatedAt: isoAgo(180),
-        updatedBy: { fullName: 'SysAdmin Rafiqul Islam' },
+        updatedBy: { fullName: 'MD. Sadid Ahmed' },
       },
     ],
   };
