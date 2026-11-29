@@ -27,7 +27,7 @@ const ROLE_OPTIONS = [
     icon: 'clinical_notes',
   },
   {
-    label: 'Dispatcher',
+    label: 'Support Staff',
     email: 'dispatch@baust-demo.edu.bd',
     icon: 'local_shipping',
   },

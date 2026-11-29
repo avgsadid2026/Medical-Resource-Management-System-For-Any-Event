@@ -4,7 +4,7 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   SUPER_ADMIN: 'Super Admin',
   DOCTOR: 'Doctor',
   NURSE: 'Nurse',
-  DISPATCHER: 'Dispatcher',
+  DISPATCHER: 'Support Staff',
   VOLUNTEER: 'Volunteer',
 };
 
