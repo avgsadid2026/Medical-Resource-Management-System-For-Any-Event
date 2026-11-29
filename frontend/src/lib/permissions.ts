@@ -58,13 +58,6 @@ export const NAV_ITEMS: NavItem[] = [
     icon: 'campaign',
     section: 'MAIN',
     allowedRoles: ALL_ROLES,
-  },
-  {
-    label: 'Emergency Alerts',
-    path: '/alerts',
-    icon: 'warning',
-    section: 'MAIN',
-    allowedRoles: STAFF_ROLES,
     showAlertBadge: true,
   },
   {

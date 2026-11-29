@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { ShieldAlert } from 'lucide-react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
-import { EmergencyAlertsPage } from '@/features/alerts/EmergencyAlertsPage';
 import { AmbulanceFleetPage } from '@/features/ambulances/AmbulanceFleetPage';
 import { ActivityAuditLogsPage } from '@/features/audit-logs/ActivityAuditLogsPage';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -112,14 +111,7 @@ export function AppRoutes() {
         <Route path="/incidents" element={<IncidentManagementPage />} />
         <Route path="/stations" element={<Navigate to="/dashboard" replace />} />
 
-        <Route
-          path="/alerts"
-          element={
-            <RoleGuard allowed={STAFF_ROLES}>
-              <EmergencyAlertsPage />
-            </RoleGuard>
-          }
-        />
+        <Route path="/alerts" element={<Navigate to="/notices" replace />} />
         <Route
           path="/doctors"
           element={

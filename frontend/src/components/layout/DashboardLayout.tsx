@@ -576,19 +576,6 @@ export function DashboardLayout() {
               <span className="hidden sm:inline">Notice Board</span>
             </button>
 
-            {user &&
-              hasRole(user.role, ['SUPER_ADMIN', 'DISPATCHER']) && (
-                <button
-                  type="button"
-                  onClick={() => navigate('/alerts')}
-                  className="flex items-center justify-center gap-1.5 p-2 sm:px-3 sm:py-1.5 bg-error text-on-error rounded-xl font-sans text-[11.5px] font-bold uppercase tracking-wider shadow-sm hover:opacity-90 transition-opacity shrink-0"
-                  title="Emergency Alerts"
-                >
-                  <AlertTriangle className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-white" />
-                  <span className="hidden sm:inline">Alerts</span>
-                </button>
-              )}
-
             <div className="h-5 w-px bg-outline-variant/60 hidden md:block" />
 
             {user && (
