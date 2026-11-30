@@ -414,7 +414,7 @@ export function MainDashboardPage() {
             className="flex items-center gap-1.5 px-4 py-2.5 bg-primary hover:bg-primary-hover text-on-primary rounded-xl font-sans text-[13px] font-semibold shadow-sm transition-all"
           >
             <PlusCircle className="w-4 h-4 text-white" />
-            <span>Log Incident</span>
+            <span>Add Incident</span>
           </button>
           <button
             type="button"

@@ -117,7 +117,7 @@ export function IncidentManagementPage() {
       void queryClient.invalidateQueries({ queryKey: ['audit-logs'] });
     },
     onError: (err) =>
-      setErrorMsg(err instanceof ApiError ? err.message : 'Failed to log incident.'),
+      setErrorMsg(err instanceof ApiError ? err.message : 'Failed to add incident.'),
   });
 
   const dischargeMutation = useMutation({
