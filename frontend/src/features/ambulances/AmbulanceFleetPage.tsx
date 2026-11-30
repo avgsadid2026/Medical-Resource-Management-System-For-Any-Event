@@ -24,6 +24,7 @@ interface AmbulancePayload {
     status: string;
     fuelPct: number | null;
     equipmentSummary: string | null;
+    parkingLocation?: string;
     station: { code: string; name: string } | null;
     dispatches: Array<{
       id: string;
@@ -60,6 +61,7 @@ export function AmbulanceFleetPage() {
   const [tier, setTier] = useState('BLS');
   const [driverName, setDriverName] = useState('');
   const [paramedicLead, setParamedicLead] = useState('');
+  const [parkingLocation, setParkingLocation] = useState('Main Gate Parking');
 
   // Dispatch form
   const [ambulanceId, setAmbulanceId] = useState('');
@@ -98,7 +100,15 @@ export function AmbulanceFleetPage() {
     mutationFn: () =>
       apiRequest('/ambulances', {
         method: 'POST',
-        body: { callsign, plateNumber, tier, driverName, paramedicLead, fuelPct: 100 },
+        body: {
+          callsign,
+          plateNumber,
+          tier,
+          driverName,
+          paramedicLead,
+          parkingLocation,
+          fuelPct: 100,
+        },
       }),
     onSuccess: () => {
       setUnitOpen(false);
@@ -106,11 +116,26 @@ export function AmbulanceFleetPage() {
       setPlateNumber('');
       setDriverName('');
       setParamedicLead('');
+      setParkingLocation('Main Gate Parking');
       setErrorMsg(null);
       void queryClient.invalidateQueries({ queryKey: ['ambulances'] });
     },
     onError: (err) =>
       setErrorMsg(err instanceof ApiError ? err.message : 'Failed to register ambulance.'),
+  });
+
+  const updateStatusMutation = useMutation({
+    mutationFn: ({ id, status }: { id: string; status: 'AVAILABLE' | 'NOT_AVAILABLE' }) =>
+      apiRequest(`/ambulances/${id}`, {
+        method: 'PATCH',
+        body: { status },
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['ambulances'] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
+    },
+    onError: (err) =>
+      setErrorMsg(err instanceof ApiError ? err.message : 'Failed to update ambulance status.'),
   });
 
   const dispatchMutation = useMutation({
@@ -161,7 +186,12 @@ export function AmbulanceFleetPage() {
 
   const ambulances = data?.ambulances ?? [];
   const dispatches = data?.dispatches ?? [];
-  const standbyUnits = ambulances.filter((a) => a.status === 'STANDBY');
+  const availableUnits = ambulances.filter(
+    (a) => a.status === 'AVAILABLE' || a.status === 'STANDBY'
+  );
+  const notAvailableUnits = ambulances.filter(
+    (a) => a.status !== 'AVAILABLE' && a.status !== 'STANDBY'
+  );
 
   return (
     <div className="flex flex-col gap-space-lg">
@@ -185,7 +215,7 @@ export function AmbulanceFleetPage() {
                 type="button"
                 onClick={() => {
                   setErrorMsg(null);
-                  setAmbulanceId(standbyUnits[0]?.id ?? '');
+                  setAmbulanceId(availableUnits[0]?.id ?? '');
                   setDispatchOpen(true);
                 }}
                 className="px-4 py-2 bg-primary text-on-primary rounded-xl font-sans text-[13px] font-semibold flex items-center gap-1.5 shadow-sm hover:bg-primary/95 transition-all"
@@ -209,19 +239,19 @@ export function AmbulanceFleetPage() {
           footerRight="All Vehicles"
         />
         <KpiCard
-          label="Ready Now"
-          value={standbyUnits.length}
+          label="Available"
+          value={availableUnits.length}
           icon="check_circle"
-          footerLeft="Available"
-          footerRight="Waiting"
+          footerLeft="Ready Now"
+          footerRight="Free"
         />
         <KpiCard
-          label="On the Way"
-          value={ambulances.filter((a) => a.status !== 'STANDBY').length}
-          critical={ambulances.some((a) => a.status === 'EN_ROUTE')}
+          label="Not Available"
+          value={notAvailableUnits.length}
+          critical={notAvailableUnits.length > 0}
           icon="emergency_share"
           footerLeft="Busy"
-          footerRight="On Road"
+          footerRight="Unavailable"
         />
         <KpiCard
           label="Hospital Trips"
@@ -235,19 +265,19 @@ export function AmbulanceFleetPage() {
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start">
         <div className="xl:col-span-8 bg-surface-container-lowest rounded-[20px] border border-outline-variant/60 shadow-card overflow-hidden">
           <div className="px-5 py-4 bg-surface-container-low/70 border-b border-outline-variant/40 flex items-center justify-between">
-            <span className="font-sans text-[13px] font-bold text-on-surface uppercase tracking-wider">Active Fleet Ledger</span>
+            <span className="font-sans text-[13px] font-bold text-on-surface uppercase tracking-wider">Ambulance List</span>
             <span className="font-sans text-[12px] text-on-surface-variant font-medium">Auto-synced</span>
           </div>
           <div className="overflow-x-auto emrms-table-scroll">
             <table className="w-full text-left font-sans text-[13px] min-w-[700px]">
               <thead>
                 <tr className="bg-surface-container-low/40 text-on-surface-variant font-sans text-[11px] uppercase tracking-wider font-semibold border-b border-outline-variant/40">
-                  <th className="py-3 px-5">Unit &amp; Plate</th>
-                  <th className="py-3 px-4">Tier</th>
-                  <th className="py-3 px-4">Crew</th>
+                  <th className="py-3 px-5">Ambulance &amp; Plate</th>
+                  <th className="py-3 px-4">Type</th>
+                  <th className="py-3 px-4">Driver &amp; Staff</th>
                   <th className="py-3 px-4">Fuel</th>
                   <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-5 text-right">Mission</th>
+                  <th className="py-3 px-5 text-right">Parking / Trip</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-variant/20">
@@ -277,7 +307,44 @@ export function AmbulanceFleetPage() {
                         </td>
                         <td className="py-3.5 px-4 font-mono text-[12px] font-semibold text-on-surface">{amb.fuelPct ?? '—'}%</td>
                         <td className="py-3.5 px-4">
-                          <StatusBadge status={amb.status} />
+                          {canDispatch ? (
+                            <GlassSelect
+                              value={
+                                amb.status === 'AVAILABLE' || amb.status === 'STANDBY'
+                                  ? 'AVAILABLE'
+                                  : 'NOT_AVAILABLE'
+                              }
+                              onChange={(e) =>
+                                updateStatusMutation.mutate({
+                                  id: amb.id,
+                                  status: e.target.value as 'AVAILABLE' | 'NOT_AVAILABLE',
+                                })
+                              }
+                              className="py-1 px-2.5 text-[12px] font-semibold"
+                            >
+                              <option value="AVAILABLE">Available</option>
+                              <option value="NOT_AVAILABLE">Not Available</option>
+                            </GlassSelect>
+                          ) : (
+                            <span
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
+                                amb.status === 'AVAILABLE' || amb.status === 'STANDBY'
+                                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                                  : 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30'
+                              }`}
+                            >
+                              <span
+                                className={`w-1.5 h-1.5 rounded-full ${
+                                  amb.status === 'AVAILABLE' || amb.status === 'STANDBY'
+                                    ? 'bg-emerald-500'
+                                    : 'bg-rose-500'
+                                }`}
+                              />
+                              {amb.status === 'AVAILABLE' || amb.status === 'STANDBY'
+                                ? 'Available'
+                                : 'Not Available'}
+                            </span>
+                          )}
                         </td>
                         <td className="py-3.5 px-5 text-right">
                           {activeMission ? (
@@ -308,7 +375,7 @@ export function AmbulanceFleetPage() {
                                       completeDispatchMutation.mutate(activeMission.id)
                                     }
                                     className="px-2.5 py-1 bg-primary text-on-primary rounded-lg font-sans text-[11px] font-semibold shadow-sm hover:bg-primary/95 transition-all"
-                                    title="Complete patient transfer and return unit to standby"
+                                    title="Complete patient transfer and mark ambulance available"
                                   >
                                     Transfer Done
                                   </button>
@@ -316,8 +383,8 @@ export function AmbulanceFleetPage() {
                               )}
                             </div>
                           ) : (
-                            <span className="text-outline font-sans text-[12px]">
-                              {amb.station?.code ?? 'Ready Bay'}
+                            <span className="text-on-surface-variant font-sans text-[12px] font-medium">
+                              {amb.parkingLocation ?? 'Main Gate Parking'}
                             </span>
                           )}
                         </td>
@@ -409,20 +476,27 @@ export function AmbulanceFleetPage() {
             onChange={(e) => setParamedicLead(e.target.value)}
             className="px-3 py-2 rounded border border-outline-variant/50 bg-surface-container-low"
           />
+          <input
+            required
+            placeholder="Parking Location (e.g., Main Gate Parking)"
+            value={parkingLocation}
+            onChange={(e) => setParkingLocation(e.target.value)}
+            className="px-3 py-2 rounded border border-outline-variant/50 bg-surface-container-low"
+          />
           <button
             type="submit"
             disabled={createUnitMutation.isPending}
             className="mt-2 py-2.5 bg-primary text-on-primary rounded font-label-md text-label-md font-semibold"
           >
-            Save Unit
+            Save Ambulance
           </button>
         </form>
       </Modal>
 
       {/* Dispatch Modal */}
       <Modal open={dispatchOpen} title="Send Ambulance" onClose={() => setDispatchOpen(false)}>
-        {standbyUnits.length === 0 ? (
-          <p className="text-error font-body-md">No ambulances are free right now.</p>
+        {availableUnits.length === 0 ? (
+          <p className="text-error font-body-md">No ambulances are available right now.</p>
         ) : (
           <form
             onSubmit={(e: FormEvent) => {
@@ -437,7 +511,7 @@ export function AmbulanceFleetPage() {
               onChange={(e) => setAmbulanceId(e.target.value)}
               className="w-full"
             >
-              {standbyUnits.map((u) => (
+              {availableUnits.map((u) => (
                 <option key={u.id} value={u.id}>
                   {u.callsign} ({u.tier})
                 </option>

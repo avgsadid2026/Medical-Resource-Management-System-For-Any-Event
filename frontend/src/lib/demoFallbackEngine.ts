@@ -241,6 +241,7 @@ interface DemoDb {
     fuelPct: number | null;
     equipmentSummary: string | null;
     stationId: string | null;
+    parkingLocation?: string;
   }>;
   dispatches: Array<{
     id: string;
@@ -680,10 +681,11 @@ function buildInitialDemoDb(): DemoDb {
         tier: 'ALS_ICU',
         driverName: 'Abdur Rahim',
         paramedicLead: 'EMT Kamrul Islam',
-        status: 'STANDBY',
+        status: 'AVAILABLE',
         fuelPct: 94,
         equipmentSummary: 'Cardiac monitor, ventilator, defibrillator, oxygen',
         stationId: 'st-alpha',
+        parkingLocation: 'Main Gate Parking',
       },
       {
         id: 'amb-2',
@@ -692,10 +694,11 @@ function buildInitialDemoDb(): DemoDb {
         tier: 'BLS',
         driverName: 'Shafiqul Alam',
         paramedicLead: 'EMT Rezaul Karim',
-        status: 'STANDBY',
+        status: 'AVAILABLE',
         fuelPct: 82,
         equipmentSummary: 'Spine board, oxygen cylinder, trauma first-aid kit',
         stationId: 'st-bravo',
+        parkingLocation: 'Academic Building Front',
       },
     ],
     dispatches: [],
@@ -947,8 +950,8 @@ export function handleDemoFallbackRequest<T>(
           criticalIncidents: db.incidents.filter(
             (i) => i.triagePriority === 'P1_IMMEDIATE' && i.status !== 'DISCHARGED'
           ).length,
-          ambulancesStandby: db.ambulances.filter((a) => a.status === 'STANDBY').length,
-          ambulancesActive: db.ambulances.filter((a) => a.status !== 'STANDBY').length,
+          ambulancesStandby: db.ambulances.filter((a) => a.status === 'AVAILABLE' || a.status === 'STANDBY').length,
+          ambulancesActive: db.ambulances.filter((a) => a.status !== 'AVAILABLE' && a.status !== 'STANDBY').length,
           ambulancesTotal: db.ambulances.length,
           lowStockCount: lowStockMeds.length,
           lowStockNames: lowStockMeds.map((m) => m.name),
@@ -1537,10 +1540,22 @@ export function handleDemoFallbackRequest<T>(
   }
 
   // 10. AMBULANCES
+  const normalizeAmbulanceStatus = (status: string): 'AVAILABLE' | 'NOT_AVAILABLE' =>
+    status === 'AVAILABLE' || status === 'STANDBY' ? 'AVAILABLE' : 'NOT_AVAILABLE';
+
+  const resolveParkingLocation = (a: DemoDb['ambulances'][number]): string => {
+    if (a.parkingLocation) return a.parkingLocation;
+    if (a.id === 'amb-1') return 'Main Gate Parking';
+    if (a.id === 'amb-2') return 'Academic Building Front';
+    return 'Main Gate Parking';
+  };
+
   if (pathname === '/ambulances') {
     if (method === 'GET') {
       const units = db.ambulances.map((a) => ({
         ...a,
+        status: normalizeAmbulanceStatus(a.status),
+        parkingLocation: resolveParkingLocation(a),
         station: db.stations.find((s) => s.id === a.stationId) ?? null,
         dispatches: db.dispatches
           .filter((d) => d.ambulanceId === a.id && d.status !== 'COMPLETED')
@@ -1568,10 +1583,13 @@ export function handleDemoFallbackRequest<T>(
         tier: String(payload.tier ?? 'BLS'),
         driverName: String(payload.driverName ?? 'Driver'),
         paramedicLead: String(payload.paramedicLead ?? 'Paramedic'),
-        status: 'STANDBY',
+        status: 'AVAILABLE',
         fuelPct: 100,
         equipmentSummary: 'Standard life support kit',
         stationId: 'st-alpha',
+        parkingLocation: payload.parkingLocation
+          ? String(payload.parkingLocation)
+          : 'Main Gate Parking',
       };
       db.ambulances.push(created);
       saveDb(db);
@@ -1581,7 +1599,7 @@ export function handleDemoFallbackRequest<T>(
 
   if (pathname === '/ambulances/dispatches' && method === 'POST') {
     const amb = db.ambulances.find((a) => a.id === payload.ambulanceId) ?? db.ambulances[0];
-    if (amb) amb.status = 'EN_ROUTE';
+    if (amb) amb.status = 'NOT_AVAILABLE';
     const created: DemoDb['dispatches'][number] = {
       id: `dsp-${Date.now()}`,
       ambulanceId: amb.id,
@@ -1602,12 +1620,29 @@ export function handleDemoFallbackRequest<T>(
     const [, , , dspId] = pathname.split('/');
     const dsp = db.dispatches.find((d) => d.id === dspId);
     if (dsp) {
-      dsp.status = 'COMPLETED';
-      const amb = db.ambulances.find((a) => a.id === dsp.ambulanceId);
-      if (amb) amb.status = 'STANDBY';
+      dsp.status = payload.status ? String(payload.status) : 'COMPLETED';
+      if (dsp.status === 'COMPLETED') {
+        const amb = db.ambulances.find((a) => a.id === dsp.ambulanceId);
+        if (amb) amb.status = 'AVAILABLE';
+      }
       saveDb(db);
     }
     return { data: dsp as unknown as T };
+  }
+
+  if (pathname.startsWith('/ambulances/') && method === 'PATCH') {
+    const ambId = pathname.replace('/ambulances/', '');
+    const amb = db.ambulances.find((a) => a.id === ambId);
+    if (amb) {
+      if (payload.status) {
+        amb.status = normalizeAmbulanceStatus(String(payload.status));
+      }
+      if (payload.parkingLocation !== undefined) {
+        amb.parkingLocation = String(payload.parkingLocation);
+      }
+      saveDb(db);
+      return { data: amb as unknown as T };
+    }
   }
 
   // 11. REPORTS OVERVIEW
