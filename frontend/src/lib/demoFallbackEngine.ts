@@ -915,6 +915,35 @@ export function handleDemoFallbackRequest<T>(
     };
   };
 
+  const recordAudit = (
+    action: string,
+    entityType: string,
+    entityId: string,
+    summary: string,
+    afterJson: unknown = null
+  ) => {
+    db.auditLogs.unshift({
+      id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      action,
+      entityType,
+      entityId,
+      summary,
+      beforeJson: null,
+      afterJson,
+      ipAddress: '127.0.0.1',
+      createdAt: new Date().toISOString(),
+      actor: {
+        id: user.id,
+        fullName: user.fullName,
+        email: user.email,
+        role: user.role,
+      },
+    });
+    if (db.auditLogs.length > 200) {
+      db.auditLogs = db.auditLogs.slice(0, 200);
+    }
+  };
+
   // 2. DASHBOARD SUMMARY
   if (pathname === '/dashboard/summary') {
     const ev =
@@ -1060,6 +1089,13 @@ export function handleDemoFallbackRequest<T>(
         readByUserIds: [],
       };
       db.notices.unshift(created);
+      recordAudit(
+        'NOTICE_CREATED',
+        'Notice',
+        created.id,
+        `Published notice "${created.title}" (${created.priority}).`,
+        { title: created.title, priority: created.priority, targetRole: created.targetRole }
+      );
       saveDb(db);
       return { data: created as unknown as T };
     }
@@ -1100,12 +1136,26 @@ export function handleDemoFallbackRequest<T>(
           ...(payload as Partial<DemoDb['notices'][number]>),
           updatedAt: new Date().toISOString(),
         };
+        recordAudit(
+          'NOTICE_UPDATED',
+          'Notice',
+          id,
+          `Updated notice "${db.notices[idx].title}".`,
+          payload
+        );
         saveDb(db);
         return { data: db.notices[idx] as unknown as T };
       }
     }
     if (method === 'DELETE') {
+      const removed = db.notices.find((n) => n.id === id);
       db.notices = db.notices.filter((n) => n.id !== id);
+      recordAudit(
+        'NOTICE_DELETED',
+        'Notice',
+        id,
+        `Deleted notice "${removed?.title ?? id}".`
+      );
       saveDb(db);
       return { data: { deleted: true } as unknown as T };
     }
@@ -1135,6 +1185,13 @@ export function handleDemoFallbackRequest<T>(
         acknowledgedBy: null,
       };
       db.alerts.unshift(created);
+      recordAudit(
+        'ALERT_SENT',
+        'EmergencyAlert',
+        created.id,
+        `Sent emergency alert "${created.title}" at ${created.locationText}.`,
+        { severity: created.severity, locationText: created.locationText }
+      );
       saveDb(db);
       return { data: created as unknown as T };
     }
@@ -1147,8 +1204,20 @@ export function handleDemoFallbackRequest<T>(
       if (action === 'acknowledge') {
         found.status = 'INTERCEPTING';
         found.acknowledgedBy = { fullName: user.fullName, role: user.role };
+        recordAudit(
+          'ALERT_SEEN',
+          'EmergencyAlert',
+          found.id,
+          `Marked alert "${found.title}" as seen.`
+        );
       } else if (action === 'resolve') {
         found.status = 'RESOLVED';
+        recordAudit(
+          'ALERT_RESOLVED',
+          'EmergencyAlert',
+          found.id,
+          `Resolved emergency alert "${found.title}".`
+        );
       }
       saveDb(db);
       return { data: found as unknown as T };
@@ -1241,6 +1310,12 @@ export function handleDemoFallbackRequest<T>(
           linkedNotice.content = `${found.chiefComplaint} (Priority: ${formatIncidentPriorityLabel(found.triagePriority)} · Status: ${formatIncidentStatusLabel(found.status)})`;
           linkedNotice.updatedAt = new Date().toISOString();
         }
+        recordAudit(
+          'INCIDENT_DISCHARGED',
+          'MedicalIncident',
+          found.id,
+          `Discharged incident (${found.chiefComplaint || found.locationText}).`
+        );
         saveDb(db);
         return { data: enrichIncident(found) as unknown as T };
       }
@@ -1313,6 +1388,13 @@ export function handleDemoFallbackRequest<T>(
         medicalHistoryNotes: null,
       };
       db.patients.unshift(created);
+      recordAudit(
+        'PATIENT_REGISTERED',
+        'Patient',
+        created.id,
+        `Registered patient ${created.fullName} (${created.age}y, ${created.sex}).`,
+        { fullName: created.fullName, age: created.age, bloodGroup: created.bloodGroup }
+      );
       saveDb(db);
       return { data: created as unknown as T };
     }
@@ -1390,6 +1472,7 @@ export function handleDemoFallbackRequest<T>(
         stationId: payload.stationId ? String(payload.stationId) : 'st-alpha',
       };
       db.doctors.push(created);
+      recordAudit('DOCTOR_ADDED', 'User', created.id, `Added doctor ${created.fullName} (${created.specialization}).`);
       saveDb(db);
       return { data: created as unknown as T };
     }
@@ -1400,6 +1483,7 @@ export function handleDemoFallbackRequest<T>(
     const doc = db.doctors.find((d) => d.id === id);
     if (doc) {
       Object.assign(doc, payload);
+      recordAudit('DOCTOR_UPDATED', 'User', doc.id, `Updated doctor ${doc.fullName} (${doc.dutyStatus === 'ON_DUTY' ? 'On Duty' : 'Off Duty'}).`, payload);
       saveDb(db);
     }
     return { data: doc as unknown as T };
@@ -1428,6 +1512,7 @@ export function handleDemoFallbackRequest<T>(
         stationId: payload.stationId ? String(payload.stationId) : 'st-alpha',
       };
       db.nurses.push(created);
+      recordAudit('NURSE_ADDED', 'User', created.id, `Added nurse ${created.fullName} (${created.specialty}).`);
       saveDb(db);
       return { data: created as unknown as T };
     }
@@ -1438,6 +1523,7 @@ export function handleDemoFallbackRequest<T>(
     const nrs = db.nurses.find((n) => n.id === id);
     if (nrs) {
       Object.assign(nrs, payload);
+      recordAudit('NURSE_UPDATED', 'User', nrs.id, `Updated nurse ${nrs.fullName} (${nrs.dutyStatus === 'ON_DUTY' ? 'On Duty' : 'Off Duty'}).`, payload);
       saveDb(db);
     }
     return { data: nrs as unknown as T };
@@ -1481,6 +1567,7 @@ export function handleDemoFallbackRequest<T>(
         batches: [],
       };
       db.medicines.push(created);
+      recordAudit('MEDICINE_ADDED', 'MedicineBatch', created.id, `Added new medicine "${created.name}" (${created.category}).`);
       saveDb(db);
       return { data: created as unknown as T };
     }
@@ -1498,18 +1585,36 @@ export function handleDemoFallbackRequest<T>(
       station: { id: st.id, code: st.code, name: st.name },
     };
     med.batches.push(batch);
+    recordAudit(
+      'STOCK_ADDED',
+      'MedicineBatch',
+      batch.id,
+      `Added ${batch.quantity} ${med.unitLabel} of ${med.name} at ${st.code}.`,
+      { medicine: med.name, quantity: batch.quantity, location: st.code }
+    );
     saveDb(db);
     return { data: batch as unknown as T };
   }
 
   if (pathname === '/medicines/dispense' && method === 'POST') {
     const qty = Number(payload.quantityDispensed ?? 1);
+    let medName = 'Medicine';
+    let unit = 'units';
     for (const m of db.medicines) {
       const b = m.batches.find((x) => x.id === payload.batchId);
       if (b) {
         b.quantity = Math.max(0, b.quantity - qty);
+        medName = m.name;
+        unit = m.unitLabel;
       }
     }
+    recordAudit(
+      'MEDICINE_DISPENSED',
+      'MedicineDispensation',
+      String(payload.batchId ?? `disp-${Date.now()}`),
+      `Dispensed ${qty} ${unit} of ${medName}.`,
+      { medicine: medName, quantity: qty }
+    );
     saveDb(db);
     return { data: { dispensed: true } as unknown as T };
   }
@@ -1538,6 +1643,7 @@ export function handleDemoFallbackRequest<T>(
         stationId: payload.stationId ? String(payload.stationId) : 'st-alpha',
       };
       db.equipment.push(created);
+      recordAudit('EQUIPMENT_ADDED', 'MedicalEquipment', created.id, `Added equipment "${created.name}".`);
       saveDb(db);
       return { data: created as unknown as T };
     }
@@ -1550,6 +1656,7 @@ export function handleDemoFallbackRequest<T>(
       if (payload.status) eq.status = String(payload.status);
       if (payload.batteryPct !== undefined) eq.batteryPct = Number(payload.batteryPct);
       if (payload.markInspected) eq.lastInspectedAt = new Date().toISOString();
+      recordAudit('EQUIPMENT_UPDATED', 'MedicalEquipment', eq.id, `Updated equipment "${eq.name}" (${eq.status}).`, payload);
       saveDb(db);
     }
     return { data: eq as unknown as T };
@@ -1608,6 +1715,7 @@ export function handleDemoFallbackRequest<T>(
           : 'Main Gate Parking',
       };
       db.ambulances.push(created);
+      recordAudit('AMBULANCE_ADDED', 'AmbulanceDispatch', created.id, `Added ambulance ${created.callsign} at ${created.parkingLocation}.`);
       saveDb(db);
       return { data: created as unknown as T };
     }
@@ -1628,6 +1736,13 @@ export function handleDemoFallbackRequest<T>(
       dispatchedByName: user.fullName,
     };
     db.dispatches.unshift(created);
+    recordAudit(
+      'AMBULANCE_DISPATCHED',
+      'AmbulanceDispatch',
+      created.id,
+      `Sent ambulance ${amb.callsign} to ${created.destinationHospital}.`,
+      { ambulance: amb.callsign, hospital: created.destinationHospital }
+    );
     saveDb(db);
     return { data: created as unknown as T };
   }
@@ -1637,10 +1752,16 @@ export function handleDemoFallbackRequest<T>(
     const dsp = db.dispatches.find((d) => d.id === dspId);
     if (dsp) {
       dsp.status = payload.status ? String(payload.status) : 'COMPLETED';
-      if (dsp.status === 'COMPLETED') {
-        const amb = db.ambulances.find((a) => a.id === dsp.ambulanceId);
-        if (amb) amb.status = 'AVAILABLE';
+      const amb = db.ambulances.find((a) => a.id === dsp.ambulanceId);
+      if (dsp.status === 'COMPLETED' && amb) {
+        amb.status = 'AVAILABLE';
       }
+      recordAudit(
+        'AMBULANCE_TRIP_UPDATED',
+        'AmbulanceDispatch',
+        dsp.id,
+        `Updated ${amb?.callsign ?? 'ambulance'} trip to ${dsp.destinationHospital} (${dsp.status}).`
+      );
       saveDb(db);
     }
     return { data: dsp as unknown as T };
@@ -1656,6 +1777,12 @@ export function handleDemoFallbackRequest<T>(
       if (payload.parkingLocation !== undefined) {
         amb.parkingLocation = String(payload.parkingLocation);
       }
+      recordAudit(
+        'AMBULANCE_UPDATED',
+        'AmbulanceDispatch',
+        amb.id,
+        `Marked ambulance ${amb.callsign} as ${amb.status === 'AVAILABLE' ? 'Available' : 'Not Available'}.`
+      );
       saveDb(db);
       return { data: amb as unknown as T };
     }
@@ -1771,6 +1898,7 @@ export function handleDemoFallbackRequest<T>(
         password: payload.password ? String(payload.password) : 'Staff@Medijigs#2026',
       };
       db.users.push(created);
+      recordAudit('USER_CREATED', 'User', created.id, `Created staff account for ${created.fullName} (${created.role}).`);
       saveDb(db);
       return { data: created as unknown as T };
     }
@@ -1782,6 +1910,7 @@ export function handleDemoFallbackRequest<T>(
     if (target && !sub && method === 'PATCH') {
       if (payload.role !== undefined) target.role = payload.role as UserRole;
       if (payload.isActive !== undefined) target.isActive = Boolean(payload.isActive);
+      recordAudit('USER_UPDATED', 'User', target.id, `Updated staff account ${target.fullName}.`, payload);
       saveDb(db);
       return { data: target as unknown as T };
     }
@@ -1810,6 +1939,7 @@ export function handleDemoFallbackRequest<T>(
       };
       existing.updatedAt = new Date().toISOString();
       existing.updatedBy = { fullName: user.fullName };
+      recordAudit('SETTING_UPDATED', 'SystemSetting', existing.id, `Updated system setting (${key}).`);
       saveDb(db);
       return { data: existing as unknown as T };
     }

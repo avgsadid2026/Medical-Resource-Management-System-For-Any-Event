@@ -157,6 +157,7 @@ export function ActivityAuditLogsPage() {
       if (entityType !== 'ALL') params.set('entityType', entityType);
       return apiRequest<AuditLogsPayload>(`/audit-logs?${params.toString()}`);
     },
+    refetchInterval: 5000,
   });
 
   const logs = data?.data.logs ?? [];
