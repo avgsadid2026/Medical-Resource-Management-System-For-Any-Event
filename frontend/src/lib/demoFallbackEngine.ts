@@ -987,9 +987,69 @@ export function handleDemoFallbackRequest<T>(
     };
   }
 
+  const formatIncidentCategory = (cat: string): string => {
+    const map: Record<string, string> = {
+      HEAT: 'Dehydration',
+      TRAUMA: 'Minor Injury',
+      ALLERGY: 'Allergy',
+      GI: 'Food Poisoning',
+      RESPIRATORY: 'Fever',
+      SYNCOPE: 'Fainting / Dizziness',
+      OTHER: 'Medical Issue',
+    };
+    return map[cat] ?? 'Medical Incident';
+  };
+
+  const formatIncidentPriorityLabel = (p: string): string => {
+    if (p === 'P1_IMMEDIATE' || p === 'P1_CRITICAL') return 'Critical';
+    if (p === 'P2_URGENT') return 'Urgent';
+    return 'Minor';
+  };
+
+  const formatIncidentStatusLabel = (s: string): string => {
+    if (s === 'DISCHARGED') return 'Discharged';
+    if (s === 'OBSERVATION') return 'Observation';
+    return 'Reported';
+  };
+
+  const mapIncidentToNoticePriority = (p: string): 'NORMAL' | 'IMPORTANT' | 'EMERGENCY' => {
+    if (p === 'P1_IMMEDIATE' || p === 'P1_CRITICAL') return 'EMERGENCY';
+    if (p === 'P2_URGENT') return 'IMPORTANT';
+    return 'NORMAL';
+  };
+
+  const buildIncidentNotice = (
+    inc: DemoDb['incidents'][number],
+    reporterName: string,
+    reporterRole: string
+  ): DemoDb['notices'][number] => ({
+    id: `not-inc-${inc.id}`,
+    title: `${formatIncidentCategory(inc.category)} — ${inc.locationText}`,
+    content: `${inc.chiefComplaint} (Priority: ${formatIncidentPriorityLabel(inc.triagePriority)} · Status: ${formatIncidentStatusLabel(inc.status)})`,
+    priority: mapIncidentToNoticePriority(inc.triagePriority),
+    targetRole: 'ALL',
+    isPublished: true,
+    createdAt: inc.admittedAt,
+    updatedAt: new Date().toISOString(),
+    authorName: reporterName,
+    authorRole: reporterRole,
+  });
+
   // 3. NOTICES
   if (pathname === '/notices') {
     if (method === 'GET') {
+      if (db.incidents.length > 0 && !db.notices.some((n) => n.id.startsWith('not-inc-'))) {
+        const synced = db.incidents.map((inc) => {
+          const reporter = db.users.find((u) => u.id === inc.reportedByUserId);
+          return buildIncidentNotice(
+            inc,
+            reporter?.fullName ?? 'Medical Team',
+            reporter?.role ?? 'VOLUNTEER'
+          );
+        });
+        db.notices = [...synced, ...db.notices];
+        saveDb(db);
+      }
       return { data: db.notices as unknown as T };
     }
     if (method === 'POST') {
@@ -1122,6 +1182,28 @@ export function handleDemoFallbackRequest<T>(
         dispensations: [],
       };
       db.incidents.unshift(created);
+      db.notices.unshift(buildIncidentNotice(created, user.fullName, user.role));
+      db.auditLogs.unshift({
+        id: `log-${Date.now()}`,
+        action: 'INCIDENT_CREATED',
+        entityType: 'MedicalIncident',
+        entityId: created.id,
+        summary: `Reported ${formatIncidentPriorityLabel(created.triagePriority)} incident (${created.chiefComplaint}) at ${created.locationText}.`,
+        beforeJson: null,
+        afterJson: {
+          triagePriority: created.triagePriority,
+          status: created.status,
+          locationText: created.locationText,
+        },
+        ipAddress: '127.0.0.1',
+        createdAt: new Date().toISOString(),
+        actor: {
+          id: user.id,
+          fullName: user.fullName,
+          email: user.email,
+          role: user.role,
+        },
+      });
       saveDb(db);
       return { data: enrichIncident(created) as unknown as T };
     }
@@ -1135,17 +1217,28 @@ export function handleDemoFallbackRequest<T>(
     if (found) {
       if (sub === 'discharge' && method === 'POST') {
         found.status = 'DISCHARGED';
+        const linkedNotice = db.notices.find((n) => n.id === `not-inc-${found.id}`);
+        if (linkedNotice) {
+          linkedNotice.content = `${found.chiefComplaint} (Priority: ${formatIncidentPriorityLabel(found.triagePriority)} · Status: ${formatIncidentStatusLabel(found.status)})`;
+          linkedNotice.updatedAt = new Date().toISOString();
+        }
         saveDb(db);
         return { data: enrichIncident(found) as unknown as T };
       }
       if (method === 'PATCH') {
         Object.assign(found, payload);
+        const linkedNotice = db.notices.find((n) => n.id === `not-inc-${found.id}`);
+        if (linkedNotice) {
+          linkedNotice.priority = mapIncidentToNoticePriority(found.triagePriority);
+          linkedNotice.content = `${found.chiefComplaint} (Priority: ${formatIncidentPriorityLabel(found.triagePriority)} · Status: ${formatIncidentStatusLabel(found.status)})`;
+          linkedNotice.updatedAt = new Date().toISOString();
+        }
         db.auditLogs.unshift({
           id: `log-${Date.now()}`,
           action: 'INCIDENT_UPDATED',
           entityType: 'MedicalIncident',
           entityId: found.id,
-          summary: `Updated incident (${found.chiefComplaint || found.locationText}) — Priority: ${found.triagePriority}, Status: ${found.status}.`,
+          summary: `Updated incident (${found.chiefComplaint || found.locationText}) — Priority: ${formatIncidentPriorityLabel(found.triagePriority)}, Status: ${formatIncidentStatusLabel(found.status)}.`,
           beforeJson: null,
           afterJson: payload,
           ipAddress: '127.0.0.1',

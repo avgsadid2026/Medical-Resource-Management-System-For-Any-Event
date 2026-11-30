@@ -112,6 +112,8 @@ export function IncidentManagementPage() {
       setErrorMsg(null);
       void queryClient.invalidateQueries({ queryKey: ['incidents'] });
       void queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
+      void queryClient.invalidateQueries({ queryKey: ['notices'] });
+      void queryClient.invalidateQueries({ queryKey: ['audit-logs'] });
     },
     onError: (err) =>
       setErrorMsg(err instanceof ApiError ? err.message : 'Failed to log incident.'),
@@ -123,6 +125,7 @@ export function IncidentManagementPage() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['incidents'] });
       void queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
+      void queryClient.invalidateQueries({ queryKey: ['notices'] });
       void queryClient.invalidateQueries({ queryKey: ['audit-logs'] });
     },
     onError: (err) =>
@@ -145,6 +148,7 @@ export function IncidentManagementPage() {
       setErrorMsg(null);
       void queryClient.invalidateQueries({ queryKey: ['incidents'] });
       void queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
+      void queryClient.invalidateQueries({ queryKey: ['notices'] });
       void queryClient.invalidateQueries({ queryKey: ['audit-logs'] });
     },
     onError: (err) =>
