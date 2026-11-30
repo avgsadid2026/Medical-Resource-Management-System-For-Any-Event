@@ -15,7 +15,6 @@ import { NurseManagementPage } from '@/features/nurses/NurseManagementPage';
 import { NoticeBoardPage } from '@/features/notices/NoticeBoardPage';
 import { PatientDetailsPage } from '@/features/patients/PatientDetailsPage';
 import { PatientDirectoryPage } from '@/features/patients/PatientDirectoryPage';
-import { ReportsAnalyticsPage } from '@/features/reports/ReportsAnalyticsPage';
 import { SystemSettingsPage } from '@/features/settings/SystemSettingsPage';
 import { UserRoleManagementPage } from '@/features/users/UserRoleManagementPage';
 import { hasRole, ROLE_LABELS } from '@/lib/permissions';
@@ -168,14 +167,7 @@ export function AppRoutes() {
             </RoleGuard>
           }
         />
-        <Route
-          path="/reports"
-          element={
-            <RoleGuard allowed={STAFF_ROLES}>
-              <ReportsAnalyticsPage />
-            </RoleGuard>
-          }
-        />
+        <Route path="/reports" element={<Navigate to="/dashboard" replace />} />
         <Route
           path="/audit-logs"
           element={

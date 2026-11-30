@@ -2,10 +2,26 @@ import type { ApiMeta, AuthUser, UserRole } from '@/types/emrms';
 import { doc, onSnapshot, setDoc } from 'firebase/firestore';
 import { firebaseDb, isFirebaseConfigured } from '@/lib/firebase';
 
-const STORAGE_KEY = 'medijigs_cloud_demo_db_v7';
-const SESSION_USER_KEY = 'medijigs_cloud_session_user_v7';
+const STORAGE_KEY = 'medijigs_cloud_demo_db_v11';
+const SESSION_USER_KEY = 'medijigs_cloud_session_user_v11';
 const FIRESTORE_COLLECTION = 'medijigs';
-const FIRESTORE_DOC_ID = 'shared_state_v7';
+const FIRESTORE_DOC_ID = 'shared_state_v11';
+
+// Remove any stale older localStorage cache keys automatically
+try {
+  if (typeof window !== 'undefined' && window.localStorage) {
+    Object.keys(window.localStorage).forEach((k) => {
+      if (k.startsWith('medijigs_cloud_demo_db_') && k !== STORAGE_KEY) {
+        window.localStorage.removeItem(k);
+      }
+      if (k.startsWith('emrms_read_notices_')) {
+        window.localStorage.removeItem(k);
+      }
+    });
+  }
+} catch {
+  // ignore
+}
 
 let firestoreSyncStarted = false;
 let firestoreSyncInitialized = false;
@@ -441,246 +457,10 @@ function buildInitialDemoDb(): DemoDb {
         stationId: 'st-charlie',
       },
     ],
-    patients: [
-      {
-        id: 'pt-1',
-        recordCode: 'PT-1001',
-        fullName: 'Arifur Rahman',
-        age: 22,
-        sex: 'MALE',
-        bloodGroup: 'O+',
-        attendeeRole: 'STUDENT',
-        institutionalId: 'CSE-2101042',
-        emergencyContactName: 'Mizanur Rahman',
-        emergencyContactPhone: '+880 1711-223344',
-        allergiesNotes: 'Penicillin allergy',
-        medicalHistoryNotes: 'Mild exercise-induced asthma',
-      },
-      {
-        id: 'pt-2',
-        recordCode: 'PT-1002',
-        fullName: 'Tasnia Farin',
-        age: 20,
-        sex: 'FEMALE',
-        bloodGroup: 'B+',
-        attendeeRole: 'STUDENT',
-        institutionalId: 'EEE-2202019',
-        emergencyContactName: 'Salma Begum',
-        emergencyContactPhone: '+880 1819-556677',
-        allergiesNotes: 'None reported',
-        medicalHistoryNotes: 'No chronic conditions',
-      },
-      {
-        id: 'pt-3',
-        recordCode: 'PT-1003',
-        fullName: 'Kamrul Hasan',
-        age: 24,
-        sex: 'MALE',
-        bloodGroup: 'A+',
-        attendeeRole: 'VOLUNTEER',
-        institutionalId: 'ME-2003011',
-        emergencyContactName: 'Shafiqul Islam',
-        emergencyContactPhone: '+880 1912-889900',
-        allergiesNotes: 'Dust & pollen sensitivity',
-        medicalHistoryNotes: 'None',
-      },
-    ],
-    incidents: [
-      {
-        id: 'inc-1',
-        incidentCode: 'INC-2025-001',
-        admittedAt: isoAgo(18),
-        triagePriority: 'P1_IMMEDIATE',
-        status: 'ESCALATED',
-        category: 'HEAT',
-        chiefComplaint: 'Severe heat syncope & tachycardia near Main Stage crowd barrier',
-        hpiNotes: 'Collapsed after 2 hours in direct sun; diaphoretic and dizzy.',
-        gcsScore: 14,
-        locationText: 'Main Stage Front Barrier',
-        patientId: 'pt-1',
-        stationId: 'st-alpha',
-        leadDoctorId: 'doc-1',
-        leadNurseId: 'nrs-1',
-        reportedByUserId: 'u-vol',
-        dischargeChecklistJson: [
-          { key: 'vitals_stable', label: 'Vitals stable for 30+ mins', completed: true },
-          { key: 'hydration_ok', label: 'Oral hydration tolerated', completed: false },
-          { key: 'doc_signoff', label: 'Attending physician clearance', completed: false },
-        ],
-        vitals: [
-          {
-            id: 'v-1',
-            heartRate: 118,
-            bpSystolic: 102,
-            bpDiastolic: 66,
-            spo2: 96,
-            tempC: 38.4,
-            respRate: 22,
-            glucoseMgdl: 94,
-            recordedAt: isoAgo(14),
-          },
-        ],
-        clinicalNotes: [
-          {
-            id: 'cn-1',
-            milestoneType: 'ASSESSMENT',
-            title: 'Doctor Observation (On-Site Rest & Observation)',
-            notes:
-              'Clinical Observation: Acute heat exhaustion with orthostatic hypotension.\n\nInitial Treatment / First Aid: Rapid cooling, supine elevation, 500mL Normal Saline IV.\n\nMedical Recommendation: Continuous pulse oximetry for 45 mins.\n\nReferral Decision: On-Site Rest & Observation',
-            createdAt: isoAgo(10),
-            author: { fullName: 'Dr. Tariqul Hasan', role: 'DOCTOR' },
-          },
-        ],
-        dispensations: [
-          {
-            id: 'disp-1',
-            quantityDispensed: 2,
-            doseRoute: 'IV Infusion 500mL',
-            dispensedAt: isoAgo(11),
-            batch: { medicine: { name: 'Normal Saline 0.9% IV (500mL)', unitLabel: 'bags' } },
-            administeredBy: { fullName: 'Farzana Yasmin, RN' },
-            verifiedBy: { fullName: 'Dr. Tariqul Hasan' },
-          },
-        ],
-      },
-      {
-        id: 'inc-2',
-        incidentCode: 'INC-2025-002',
-        admittedAt: isoAgo(42),
-        triagePriority: 'P2_URGENT',
-        status: 'OBSERVATION',
-        category: 'TRAUMA',
-        chiefComplaint: 'Right ankle sprain and superficial abrasion at Sports Arena',
-        hpiNotes: 'Twisted ankle during inter-department football match.',
-        gcsScore: 15,
-        locationText: 'Sports Arena East Turf',
-        patientId: 'pt-2',
-        stationId: 'st-bravo',
-        leadDoctorId: 'doc-2',
-        leadNurseId: 'nrs-2',
-        reportedByUserId: 'u-vol',
-        dischargeChecklistJson: [
-          { key: 'vitals_stable', label: 'Vitals stable for 30+ mins', completed: true },
-          { key: 'dressing_done', label: 'Compression bandage applied', completed: true },
-          { key: 'doc_signoff', label: 'Attending physician clearance', completed: false },
-        ],
-        vitals: [
-          {
-            id: 'v-2',
-            heartRate: 86,
-            bpSystolic: 118,
-            bpDiastolic: 76,
-            spo2: 99,
-            tempC: 36.9,
-            respRate: 16,
-            glucoseMgdl: 102,
-            recordedAt: isoAgo(35),
-          },
-        ],
-        clinicalNotes: [],
-        dispensations: [],
-      },
-      {
-        id: 'inc-3',
-        incidentCode: 'INC-2025-003',
-        admittedAt: isoAgo(95),
-        triagePriority: 'P3_MINOR',
-        status: 'DISCHARGED',
-        category: 'HEAT',
-        chiefComplaint: 'Mild dehydration and headache near Food Court',
-        hpiNotes: 'Resolved after oral rehydration salts and 30 minutes of shaded rest.',
-        gcsScore: 15,
-        locationText: 'South Gate Food Court',
-        patientId: 'pt-3',
-        stationId: 'st-charlie',
-        leadDoctorId: 'doc-3',
-        leadNurseId: 'nrs-3',
-        reportedByUserId: 'u-vol',
-        dischargeChecklistJson: [
-          { key: 'vitals_stable', label: 'Vitals stable for 30+ mins', completed: true },
-          { key: 'hydration_ok', label: 'Oral hydration tolerated', completed: true },
-          { key: 'doc_signoff', label: 'Attending physician clearance', completed: true },
-        ],
-        vitals: [],
-        clinicalNotes: [],
-        dispensations: [],
-      },
-    ],
-    alerts: [
-      {
-        id: 'al-1',
-        severity: 'P1_CRITICAL',
-        title: 'Heat Syncope Collapse at Main Stage Front Barrier',
-        locationText: 'Main Stage Front Barrier (Sector North)',
-        description: 'Rapid responder nurse and standby ALS ambulance requested on standby.',
-        status: 'ACTIVE',
-        createdAt: isoAgo(16),
-        incident: {
-          id: 'inc-1',
-          incidentCode: 'INC-2025-001',
-          triagePriority: 'P1_IMMEDIATE',
-        },
-        createdBy: { fullName: 'MD. Sadid Ahmed', role: 'SUPER_ADMIN' },
-        acknowledgedBy: null,
-      },
-      {
-        id: 'al-2',
-        severity: 'P2_URGENT',
-        title: 'Sports Arena Ankle Trauma Triage Intake',
-        locationText: 'Bravo Field Post (Sports Arena)',
-        description: 'Ice compression and analgesia evaluation in progress.',
-        status: 'INTERCEPTING',
-        createdAt: isoAgo(38),
-        incident: {
-          id: 'inc-2',
-          incidentCode: 'INC-2025-002',
-          triagePriority: 'P2_URGENT',
-        },
-        createdBy: { fullName: 'Imran Chowdhury', role: 'DISPATCHER' },
-        acknowledgedBy: { fullName: 'Dr. Nusrat Jahan', role: 'DOCTOR' },
-      },
-    ],
-    notices: [
-      {
-        id: 'not-1',
-        title: 'Heat Advisory Level 2: Extra ORS & IV Saline Deployed',
-        content:
-          'Ambient temperature has reached 33.4°C. All field posts must maintain at least 30 packs of Oral Rehydration Salts and prioritize shade triage.',
-        priority: 'EMERGENCY',
-        targetRole: 'ALL',
-        isPublished: true,
-        createdAt: isoAgo(22),
-        updatedAt: isoAgo(22),
-        authorName: 'MD. Sadid Ahmed',
-        authorRole: 'SUPER_ADMIN',
-      },
-      {
-        id: 'not-2',
-        title: 'Standby Ambulance Unit ALS-01 Pre-Positioned at North Gate',
-        content:
-          'ALS-01 is staged at North Gate for rapid 6-minute hospital transfer turnarounds during the evening concert surge.',
-        priority: 'IMPORTANT',
-        targetRole: 'ALL',
-        isPublished: true,
-        createdAt: isoAgo(65),
-        updatedAt: isoAgo(65),
-        authorName: 'Imran Chowdhury',
-        authorRole: 'DISPATCHER',
-      },
-      {
-        id: 'not-3',
-        title: 'Shift Handover & Equipment Battery Verification Protocol',
-        content:
-          'All nurses and field volunteers should verify AED battery levels (>80%) and log all field incidents directly in the MEDIJIGS console.',
-        priority: 'NORMAL',
-        targetRole: 'ALL',
-        isPublished: true,
-        createdAt: isoAgo(140),
-        updatedAt: isoAgo(140),
-        authorName: 'MD. Sadid Ahmed',
-        authorRole: 'SUPER_ADMIN',
-      },
-    ],
+    patients: [],
+    incidents: [],
+    alerts: [],
+    notices: [],
     medicines: [
       {
         id: 'med-1',
@@ -912,95 +692,14 @@ function buildInitialDemoDb(): DemoDb {
         tier: 'BLS',
         driverName: 'Shafiqul Alam',
         paramedicLead: 'EMT Rezaul Karim',
-        status: 'EN_ROUTE',
+        status: 'STANDBY',
         fuelPct: 82,
         equipmentSummary: 'Spine board, oxygen cylinder, trauma first-aid kit',
         stationId: 'st-bravo',
       },
     ],
-    dispatches: [
-      {
-        id: 'dsp-1',
-        ambulanceId: 'amb-2',
-        incidentId: 'inc-1',
-        destinationHospital: 'Regional Emergency Medical Center',
-        priority: 'CODE_RED',
-        etaMinutes: 7,
-        status: 'EN_ROUTE',
-        dispatchedAt: isoAgo(9),
-        dispatchedByName: 'Imran Chowdhury',
-      },
-    ],
-    auditLogs: [
-      {
-        id: 'log-1',
-        action: 'INCIDENT_CREATED',
-        entityType: 'MedicalIncident',
-        entityId: 'inc-1',
-        summary: 'Logged P1 Critical incident INC-2025-001 at Main Stage Front Barrier.',
-        beforeJson: null,
-        afterJson: { incidentCode: 'INC-2025-001', triagePriority: 'P1_IMMEDIATE' },
-        ipAddress: '127.0.0.1',
-        createdAt: isoAgo(18),
-        actor: {
-          id: 'u-admin',
-          fullName: 'MD. Sadid Ahmed',
-          email: 'admin@baust-demo.edu.bd',
-          role: 'SUPER_ADMIN',
-        },
-      },
-      {
-        id: 'log-2',
-        action: 'VITALS_RECORDED',
-        entityType: 'Patient',
-        entityId: 'pt-1',
-        summary: 'Recorded patient vitals for PT-1001 (HR 118 bpm, BP 102/66, SpO2 96%).',
-        beforeJson: null,
-        afterJson: { heartRate: 118, bp: '102/66', spo2: 96 },
-        ipAddress: '127.0.0.1',
-        createdAt: isoAgo(14),
-        actor: {
-          id: 'u-nurse',
-          fullName: 'Farzana Yasmin, RN',
-          email: 'f.yasmin@baust-demo.edu.bd',
-          role: 'NURSE',
-        },
-      },
-      {
-        id: 'log-3',
-        action: 'MEDICINE_DISPENSED',
-        entityType: 'MedicineDispensation',
-        entityId: 'disp-1',
-        summary: 'Dispensed 2 bags of Normal Saline 0.9% IV (500mL) for INC-2025-001.',
-        beforeJson: { batchQty: 20 },
-        afterJson: { batchQty: 18, quantityDispensed: 2 },
-        ipAddress: '127.0.0.1',
-        createdAt: isoAgo(11),
-        actor: {
-          id: 'u-doc',
-          fullName: 'Dr. Tariqul Hasan',
-          email: 't.hasan@baust-demo.edu.bd',
-          role: 'DOCTOR',
-        },
-      },
-      {
-        id: 'log-4',
-        action: 'AMBULANCE_DISPATCHED',
-        entityType: 'AmbulanceDispatch',
-        entityId: 'dsp-1',
-        summary: 'Dispatched ambulance BLS-02 (CODE RED) to Regional Emergency Medical Center.',
-        beforeJson: null,
-        afterJson: { callsign: 'BLS-02', priority: 'CODE_RED', etaMinutes: 7 },
-        ipAddress: '127.0.0.1',
-        createdAt: isoAgo(9),
-        actor: {
-          id: 'u-disp',
-          fullName: 'Imran Chowdhury',
-          email: 'dispatch@baust-demo.edu.bd',
-          role: 'DISPATCHER',
-        },
-      },
-    ],
+    dispatches: [],
+    auditLogs: [],
     settings: [
       {
         id: 'set-1',
@@ -1870,7 +1569,7 @@ export function handleDemoFallbackRequest<T>(
         stats: {
           totalEvents: logs.length,
           activeSessionsCount: db.users.filter((u) => u.isActive).length,
-          controlledMedCount: 3,
+          controlledMedCount: db.auditLogs.filter((l) => l.action === 'MEDICINE_DISPENSED').length,
         },
       } as unknown as T,
       meta: {

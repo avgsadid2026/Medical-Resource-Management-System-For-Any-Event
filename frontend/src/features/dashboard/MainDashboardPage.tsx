@@ -422,7 +422,7 @@ export function MainDashboardPage() {
             className="flex items-center gap-1.5 px-4 py-2.5 bg-surface-container-low hover:bg-surface-container-high text-on-surface rounded-xl font-sans text-[13px] font-semibold border border-outline-variant/60 transition-colors shadow-xs"
           >
             <Truck className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-            <span>Dispatch Fleet</span>
+            <span>Ambulances</span>
           </button>
           {hasRole(user?.role, ['SUPER_ADMIN', 'DISPATCHER']) && (
             <button
@@ -547,7 +547,7 @@ export function MainDashboardPage() {
                 to="/incidents"
                 className="font-sans text-[11.5px] font-semibold px-3 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container-high text-primary border border-outline-variant/40 transition-colors"
               >
-                Manage All →
+                View All →
               </Link>
             </div>
 
@@ -640,7 +640,7 @@ export function MainDashboardPage() {
                   to="/audit-logs"
                   className="font-sans text-[11.5px] font-semibold px-3 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container-high text-primary border border-outline-variant/40 transition-colors"
                 >
-                  Full Log →
+                  View All →
                 </Link>
               )}
             </div>
@@ -757,7 +757,7 @@ export function MainDashboardPage() {
                 to="/doctors"
                 className="font-sans text-[11.5px] font-semibold px-3 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container-high text-primary border border-outline-variant/40 transition-colors"
               >
-                Rosters →
+                View Team →
               </Link>
             </div>
             <div className="flex flex-col gap-2.5">

@@ -8,7 +8,7 @@ import {
   Modal,
   PageHeader,
 } from '@/components/shared/UiPrimitives';
-import { apiRequest, getExportUrl } from '@/lib/apiClient';
+import { apiRequest } from '@/lib/apiClient';
 import { ROLE_LABELS } from '@/lib/permissions';
 import type { UserRole } from '@/types/emrms';
 
@@ -163,20 +163,86 @@ export function ActivityAuditLogsPage() {
   const stats = data?.data.stats;
   const meta = data?.meta;
 
+  const handleDownloadPdf = () => {
+    const win = window.open('', '_blank', 'width=960,height=720');
+    if (!win) return;
+    const rowsHtml =
+      logs.length === 0
+        ? '<tr><td colspan="4" style="text-align:center;padding:24px;color:#64748b;">No activity recorded yet.</td></tr>'
+        : logs
+            .map((log) => {
+              const when = new Date(log.createdAt).toLocaleString();
+              const member = log.actor?.fullName ?? 'System';
+              const role = log.actor?.role
+                ? ROLE_LABELS[log.actor.role as UserRole] ?? formatActionLabel(log.actor.role)
+                : 'System';
+              const activity = formatActionLabel(log.action);
+              const safeSummary = (log.summary || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+              return `<tr>
+                <td>${when}</td>
+                <td><strong>${member}</strong><br/><span style="color:#64748b;font-size:11px;">${role}</span></td>
+                <td>${activity}</td>
+                <td>${safeSummary}</td>
+              </tr>`;
+            })
+            .join('');
+
+    win.document.write(`<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>MEDIJIGS — Activity History Report</title>
+  <style>
+    body { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; padding: 32px; margin: 0; }
+    .header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #1b2a4a; padding-bottom: 14px; margin-bottom: 20px; }
+    h1 { margin: 0; font-size: 22px; color: #1b2a4a; }
+    .sub { font-size: 12px; color: #64748b; margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th { text-align: left; background: #f1f5f9; color: #334155; padding: 10px; border-bottom: 1px solid #cbd5e1; text-transform: uppercase; font-size: 11px; letter-spacing: 0.04em; }
+    td { padding: 10px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    @media print { body { padding: 16px; } }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>MEDIJIGS — Activity History</h1>
+      <div class="sub">Medical &amp; Resource Management System For Any Event</div>
+    </div>
+    <div class="sub">Generated: ${new Date().toLocaleString()}<br/>Total Actions: ${logs.length}</div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:18%">When</th>
+        <th style="width:22%">Team Member</th>
+        <th style="width:18%">Activity</th>
+        <th>What Happened</th>
+      </tr>
+    </thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+  <script>window.onload = function () { window.print(); };</script>
+</body>
+</html>`);
+    win.document.close();
+  };
+
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        breadcrumbs={['Admin & Reports', 'Activity History']}
+        breadcrumbs={['Admin', 'Activity History']}
         title="Activity History"
         subtitle="A simple list of recent actions, patient updates, and changes made by the team."
         actions={
-          <a
-            href={getExportUrl('audit')}
+          <button
+            type="button"
+            onClick={handleDownloadPdf}
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-sans text-[13px] font-semibold transition-all shadow-sm"
           >
             <Download className="w-4 h-4 text-white" />
-            <span>Download CSV</span>
-          </a>
+            <span>Download PDF</span>
+          </button>
         }
       />
 

@@ -1,10 +1,11 @@
 import type { ApiMeta, ApiResponse } from '@/types/emrms';
 import { handleDemoFallbackRequest } from '@/lib/demoFallbackEngine';
+import { isFirebaseConfigured } from '@/lib/firebase';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
 let csrfTokenCache: string | null = null;
-let useCloudDemoMode = false;
+let useCloudDemoMode = isFirebaseConfigured;
 
 export function setCsrfToken(token: string | null) {
   csrfTokenCache = token;

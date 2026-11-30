@@ -20,7 +20,7 @@ const SECTIONS = [
   'MAIN',
   'TEAM & PATIENTS',
   'SUPPLIES & VEHICLES',
-  'ADMIN & REPORTS',
+  'ADMIN',
 ] as const;
 
 export function DashboardLayout() {

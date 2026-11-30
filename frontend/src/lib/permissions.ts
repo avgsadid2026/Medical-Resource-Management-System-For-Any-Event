@@ -16,7 +16,7 @@ export interface NavItem {
     | 'MAIN'
     | 'TEAM & PATIENTS'
     | 'SUPPLIES & VEHICLES'
-    | 'ADMIN & REPORTS';
+    | 'ADMIN';
   allowedRoles: UserRole[];
   showAlertBadge?: boolean;
 }
@@ -110,31 +110,24 @@ export const NAV_ITEMS: NavItem[] = [
     allowedRoles: STAFF_ROLES,
   },
   {
-    label: 'Reports',
-    path: '/reports',
-    icon: 'analytics',
-    section: 'ADMIN & REPORTS',
-    allowedRoles: STAFF_ROLES,
-  },
-  {
     label: 'Activity History',
     path: '/audit-logs',
     icon: 'history',
-    section: 'ADMIN & REPORTS',
+    section: 'ADMIN',
     allowedRoles: GOVERNANCE_ROLES,
   },
   {
     label: 'Users & Roles',
     path: '/users',
     icon: 'admin_panel_settings',
-    section: 'ADMIN & REPORTS',
+    section: 'ADMIN',
     allowedRoles: GOVERNANCE_ROLES,
   },
   {
     label: 'Settings',
     path: '/settings',
     icon: 'tune',
-    section: 'ADMIN & REPORTS',
+    section: 'ADMIN',
     allowedRoles: GOVERNANCE_ROLES,
   },
 ];
