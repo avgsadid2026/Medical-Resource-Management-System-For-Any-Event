@@ -14,26 +14,31 @@ const ROLE_OPTIONS = [
   {
     label: 'Super Admin',
     email: 'admin@baust-demo.edu.bd',
+    password: 'Admin@Medijigs#2026',
     icon: 'admin_panel_settings',
   },
   {
     label: 'Doctor',
     email: 't.hasan@baust-demo.edu.bd',
+    password: 'Doctor@Medijigs#2026',
     icon: 'stethoscope',
   },
   {
     label: 'Nurse',
     email: 'f.yasmin@baust-demo.edu.bd',
+    password: 'Nurse@Medijigs#2026',
     icon: 'clinical_notes',
   },
   {
     label: 'Support Staff',
     email: 'dispatch@baust-demo.edu.bd',
+    password: 'Dispatch@Medijigs#2026',
     icon: 'local_shipping',
   },
   {
     label: 'Volunteer',
     email: 'volunteer@baust-demo.edu.bd',
+    password: 'Volunteer@Medijigs#2026',
     icon: 'volunteer_activism',
   },
 ];
@@ -42,8 +47,8 @@ export function LoginPage() {
   const { user, login } = useAuth();
   const navigate = useNavigate();
 
-  const [identifier, setIdentifier] = useState('admin@baust-demo.edu.bd');
-  const [password, setPassword] = useState('');
+  const [identifier, setIdentifier] = useState(ROLE_OPTIONS[0].email);
+  const [password, setPassword] = useState(ROLE_OPTIONS[0].password);
   const [showPassword, setShowPassword] = useState(false);
   const [rememberTerminal, setRememberTerminal] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -64,8 +69,11 @@ export function LoginPage() {
 
   const handleRoleSelect = (email: string) => {
     if (!email) return;
+    const matched = ROLE_OPTIONS.find(
+      (r) => r.email.toLowerCase() === email.toLowerCase()
+    );
     setIdentifier(email);
-    setPassword('');
+    setPassword(matched?.password ?? '');
     setError(null);
   };
 
