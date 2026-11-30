@@ -418,7 +418,7 @@ export function SystemSettingsPage() {
                 </p>
               </div>
               <span className="px-2 py-0.5 rounded bg-surface-container-high font-label-sm text-label-sm uppercase font-bold text-outline">
-                Super Admin Only
+                Admin Only
               </span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

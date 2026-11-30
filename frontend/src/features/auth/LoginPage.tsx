@@ -12,7 +12,7 @@ import { ApiError } from '@/lib/apiClient';
 
 const ROLE_OPTIONS = [
   {
-    label: 'Super Admin',
+    label: 'Admin',
     email: 'admin@baust-demo.edu.bd',
     password: 'Admin@Medijigs#2026',
     icon: 'admin_panel_settings',

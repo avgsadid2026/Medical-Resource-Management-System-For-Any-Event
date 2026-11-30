@@ -1,7 +1,7 @@
 import type { UserRole } from '@/types/emrms';
 
 export const ROLE_LABELS: Record<UserRole, string> = {
-  SUPER_ADMIN: 'Super Admin',
+  SUPER_ADMIN: 'Admin',
   DOCTOR: 'Doctor',
   NURSE: 'Nurse',
   DISPATCHER: 'Support Staff',

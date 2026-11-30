@@ -95,7 +95,7 @@ export function PatientDirectoryPage() {
       <PageHeader
         breadcrumbs={['Team & Patients', 'Patients']}
         title="Patient Records"
-        subtitle="Private patient list (for Super Admin, Doctor, and Nurse only). Click a patient to open their full record."
+        subtitle="Private patient list (for Admin, Doctor, and Nurse only). Click a patient to open their full record."
         actions={
           <button
             type="button"
