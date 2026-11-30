@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   CheckCheck,
@@ -109,6 +109,20 @@ export function NoticeBoardPage() {
 
   // Optimistic local read overrides (synced to cloud Firestore via API)
   const [optimisticRead, setOptimisticRead] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    setOptimisticRead({});
+  }, [user?.id]);
+
+  useEffect(() => {
+    const onCloudSync = () => {
+      setOptimisticRead({});
+      void queryClient.invalidateQueries({ queryKey: ['notices'] });
+      void queryClient.invalidateQueries({ queryKey: ['layout-notices'] });
+    };
+    window.addEventListener('medijigs_cloud_synced', onCloudSync);
+    return () => window.removeEventListener('medijigs_cloud_synced', onCloudSync);
+  }, [queryClient]);
 
   const canManage = hasRole(user?.role, ['SUPER_ADMIN']);
   const canViewAlerts = hasRole(user?.role, ['SUPER_ADMIN', 'DOCTOR', 'NURSE', 'DISPATCHER']);

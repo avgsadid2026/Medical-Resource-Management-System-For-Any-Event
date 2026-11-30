@@ -24,7 +24,7 @@ try {
 }
 
 let firestoreSyncStarted = false;
-let firestoreSyncInitialized = false;
+let lastLocalWriteAt = 0;
 
 function ensureFirestoreSync() {
   if (firestoreSyncStarted || !isFirebaseConfigured || !firebaseDb) return;
@@ -34,12 +34,14 @@ function ensureFirestoreSync() {
     onSnapshot(
       stateRef,
       (snap) => {
-        firestoreSyncInitialized = true;
+        if (snap.metadata.hasPendingWrites) return;
+        if (Date.now() - lastLocalWriteAt < 1500) return;
         if (snap.exists()) {
           const data = snap.data() as { payload?: string };
           if (typeof data.payload === 'string' && data.payload.length > 10) {
             try {
               localStorage.setItem(STORAGE_KEY, data.payload);
+              window.dispatchEvent(new Event('medijigs_cloud_synced'));
             } catch {
               // ignore storage quota errors
             }
@@ -770,12 +772,14 @@ function loadDb(): DemoDb {
 
 function saveDb(db: DemoDb) {
   const serialized = JSON.stringify(db);
+  lastLocalWriteAt = Date.now();
   try {
     localStorage.setItem(STORAGE_KEY, serialized);
   } catch {
     // ignore
   }
-  if (isFirebaseConfigured && firebaseDb && firestoreSyncInitialized) {
+  if (isFirebaseConfigured && firebaseDb) {
+    ensureFirestoreSync();
     const stateRef = doc(firebaseDb, FIRESTORE_COLLECTION, FIRESTORE_DOC_ID);
     void setDoc(stateRef, {
       payload: serialized,
@@ -858,7 +862,8 @@ export function handleDemoFallbackRequest<T>(
     }
 
     matched.lastLoginAt = new Date().toISOString();
-    saveDb(db);
+    // Do NOT overwrite entire Firestore state on login — prevents stale local cache from clobbering newer cloud updates.
+    ensureFirestoreSync();
 
     const authUser: AuthUser = {
       id: matched.id,

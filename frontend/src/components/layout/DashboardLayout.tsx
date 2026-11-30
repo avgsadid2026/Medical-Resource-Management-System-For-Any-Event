@@ -36,6 +36,22 @@ export function DashboardLayout() {
   const [optimisticRead, setOptimisticRead] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
+    setOptimisticRead({});
+  }, [user?.id]);
+
+  useEffect(() => {
+    const onCloudSync = () => {
+      setOptimisticRead({});
+      void queryClient.invalidateQueries({ queryKey: ['layout-notices'] });
+      void queryClient.invalidateQueries({ queryKey: ['notices'] });
+      void queryClient.invalidateQueries({ queryKey: ['incidents'] });
+      void queryClient.invalidateQueries({ queryKey: ['audit-logs'] });
+    };
+    window.addEventListener('medijigs_cloud_synced', onCloudSync);
+    return () => window.removeEventListener('medijigs_cloud_synced', onCloudSync);
+  }, [queryClient]);
+
+  useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (bellRef.current && !bellRef.current.contains(e.target as Node)) {
         setBellOpen(false);
