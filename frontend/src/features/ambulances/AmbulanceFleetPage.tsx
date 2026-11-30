@@ -48,6 +48,34 @@ interface AmbulancePayload {
   }>;
 }
 
+function formatAmbulanceType(tier: string): string {
+  switch (tier) {
+    case 'ALS_ICU':
+      return 'ICU Ambulance';
+    case 'BLS':
+      return 'Standard Ambulance';
+    case 'FIELD_4X4':
+      return 'Campus Rescue Van';
+    case 'MUTUAL_AID':
+      return 'Backup Ambulance';
+    default:
+      return tier.replace(/_/g, ' ');
+  }
+}
+
+function formatTripUrgency(priority: string): string {
+  switch (priority) {
+    case 'CODE_RED':
+      return 'Emergency';
+    case 'URGENT':
+      return 'Urgent';
+    case 'STANDARD':
+      return 'Normal';
+    default:
+      return priority.replace(/_/g, ' ');
+  }
+}
+
 export function AmbulanceFleetPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -67,10 +95,10 @@ export function AmbulanceFleetPage() {
   const [ambulanceId, setAmbulanceId] = useState('');
   const [incidentId, setIncidentId] = useState('');
   const [destinationHospital, setDestinationHospital] = useState(
-    'Saidpur CMH Emergency Dept (Demo)'
+    'Saidpur Hospital'
   );
   const [priority, setPriority] = useState('CODE_RED');
-  const [etaMinutes, setEtaMinutes] = useState('8');
+  const [etaMinutes, setEtaMinutes] = useState('10');
 
   const canManage = hasRole(user?.role, [
     'SUPER_ADMIN',
@@ -91,8 +119,16 @@ export function AmbulanceFleetPage() {
   const { data: openIncidents = [] } = useQuery({
     queryKey: ['incidents-for-dispatch'],
     queryFn: async () =>
-      (await apiRequest<Array<{ id: string; incidentCode: string }>>('/incidents?limit=50'))
-        .data,
+      (
+        await apiRequest<
+          Array<{
+            id: string;
+            incidentCode: string;
+            chiefComplaint?: string;
+            locationText?: string;
+          }>
+        >('/incidents?limit=50')
+      ).data,
     enabled: canDispatch,
   });
 
@@ -221,7 +257,7 @@ export function AmbulanceFleetPage() {
                 className="px-4 py-2 bg-primary text-on-primary rounded-xl font-sans text-[13px] font-semibold flex items-center gap-1.5 shadow-sm hover:bg-primary/95 transition-all"
               >
                 <Zap className="w-4 h-4 text-white" />
-                <span>Dispatch Ambulance</span>
+                <span>Send Ambulance</span>
               </button>
             )}
           </div>
@@ -298,7 +334,7 @@ export function AmbulanceFleetPage() {
                             {amb.plateNumber}
                           </div>
                         </td>
-                        <td className="py-3.5 px-4 font-semibold text-on-surface">{amb.tier.replace('_', ' ')}</td>
+                        <td className="py-3.5 px-4 font-semibold text-on-surface">{formatAmbulanceType(amb.tier)}</td>
                         <td className="py-3.5 px-4">
                           <div className="text-on-surface">D: {amb.driverName}</div>
                           <div className="font-sans text-[11px] text-secondary font-medium">
@@ -399,31 +435,36 @@ export function AmbulanceFleetPage() {
 
         <div className="xl:col-span-4 bg-surface-container-lowest rounded-[20px] border border-outline-variant/60 shadow-card p-5 flex flex-col gap-3.5">
           <h3 className="font-heading text-[16px] font-bold text-on-surface">
-            Recent Transfer Dispatches
+            Recent Hospital Trips
           </h3>
-          {dispatches.map((d) => (
-            <div
-              key={d.id}
-              className="p-3.5 rounded-xl bg-surface-container-low/70 border border-outline-variant/40 flex flex-col gap-1.5 hover:bg-surface-container-low transition-colors"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-sans text-[13px] font-bold text-primary">
-                  {d.ambulance.callsign}
-                  {d.incident ? ` • ${d.incident.incidentCode}` : ''}
-                </span>
-                <StatusBadge status={d.status} />
+          {dispatches.length === 0 ? (
+            <p className="font-sans text-[13px] text-outline">
+              No ambulance trips recorded yet.
+            </p>
+          ) : (
+            dispatches.map((d) => (
+              <div
+                key={d.id}
+                className="p-3.5 rounded-xl bg-surface-container-low/70 border border-outline-variant/40 flex flex-col gap-1.5 hover:bg-surface-container-low transition-colors"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-sans text-[13px] font-bold text-primary">
+                    {d.ambulance.callsign}
+                  </span>
+                  <StatusBadge status={d.status} />
+                </div>
+                <p className="font-sans text-[13px] text-on-surface">
+                  Hospital: {d.destinationHospital}
+                </p>
+                <div className="flex items-center justify-between font-sans text-[11px] text-outline font-medium">
+                  <span>
+                    {formatTripUrgency(d.priority)} {d.etaMinutes ? `• ~${d.etaMinutes} min` : ''}
+                  </span>
+                  <span>{new Date(d.dispatchedAt).toLocaleTimeString()}</span>
+                </div>
               </div>
-              <p className="font-sans text-[13px] text-on-surface">
-                Destination: {d.destinationHospital}
-              </p>
-              <div className="flex items-center justify-between font-sans text-[11px] text-outline font-medium">
-                <span>
-                  {d.priority} {d.etaMinutes ? `• ETA ${d.etaMinutes}m` : ''}
-                </span>
-                <span>{new Date(d.dispatchedAt).toLocaleTimeString()}</span>
-              </div>
-            </div>
-          ))}
+            ))
+          )}
         </div>
       </div>
 
@@ -457,10 +498,10 @@ export function AmbulanceFleetPage() {
             onChange={(e) => setTier(e.target.value)}
             className="w-full"
           >
-            <option value="ALS_ICU">ALS ICU</option>
-            <option value="BLS">Basic Life Support (BLS)</option>
-            <option value="FIELD_4X4">Field 4x4 Evac</option>
-            <option value="MUTUAL_AID">Mutual Aid</option>
+            <option value="ALS_ICU">ICU Ambulance</option>
+            <option value="BLS">Standard Ambulance</option>
+            <option value="FIELD_4X4">Campus Rescue Van</option>
+            <option value="MUTUAL_AID">Backup Ambulance</option>
           </GlassSelect>
           <input
             required
@@ -503,64 +544,95 @@ export function AmbulanceFleetPage() {
               e.preventDefault();
               dispatchMutation.mutate();
             }}
-            className="flex flex-col gap-3"
+            className="flex flex-col gap-3.5"
           >
-            <GlassSelect
-              required
-              value={ambulanceId}
-              onChange={(e) => setAmbulanceId(e.target.value)}
-              className="w-full"
-            >
-              {availableUnits.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.callsign} ({u.tier})
-                </option>
-              ))}
-            </GlassSelect>
-            <GlassSelect
-              value={incidentId}
-              onChange={(e) => setIncidentId(e.target.value)}
-              className="w-full"
-            >
-              <option value="">-- Optional Linked Incident --</option>
-              {openIncidents.map((inc) => (
-                <option key={inc.id} value={inc.id}>
-                  {inc.incidentCode}
-                </option>
-              ))}
-            </GlassSelect>
-            <input
-              required
-              placeholder="Destination Hospital"
-              value={destinationHospital}
-              onChange={(e) => setDestinationHospital(e.target.value)}
-              className="px-3 py-2 rounded border border-outline-variant/50 bg-surface-container-low"
-            />
-            <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="block font-sans text-[11px] uppercase tracking-wider text-outline font-semibold mb-1">
+                Choose Ambulance
+              </label>
               <GlassSelect
-                value={priority}
-                onChange={(e) => setPriority(e.target.value)}
+                required
+                value={ambulanceId}
+                onChange={(e) => setAmbulanceId(e.target.value)}
                 className="w-full"
               >
-                <option value="CODE_RED">Code Red</option>
-                <option value="URGENT">Urgent</option>
-                <option value="STANDARD">Standard</option>
+                {availableUnits.map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.callsign} — {formatAmbulanceType(u.tier)}
+                  </option>
+                ))}
               </GlassSelect>
+            </div>
+
+            <div>
+              <label className="block font-sans text-[11px] uppercase tracking-wider text-outline font-semibold mb-1">
+                Related Incident (Optional)
+              </label>
+              <GlassSelect
+                value={incidentId}
+                onChange={(e) => setIncidentId(e.target.value)}
+                className="w-full"
+              >
+                <option value="">None (General Hospital Trip)</option>
+                {openIncidents.map((inc) => (
+                  <option key={inc.id} value={inc.id}>
+                    {inc.chiefComplaint
+                      ? `${inc.chiefComplaint} (${inc.locationText ?? 'Campus'})`
+                      : inc.incidentCode}
+                  </option>
+                ))}
+              </GlassSelect>
+            </div>
+
+            <div>
+              <label className="block font-sans text-[11px] uppercase tracking-wider text-outline font-semibold mb-1">
+                Hospital / Destination
+              </label>
               <input
-                type="number"
-                min={0}
-                placeholder="ETA (mins)"
-                value={etaMinutes}
-                onChange={(e) => setEtaMinutes(e.target.value)}
-                className="px-3 py-2 rounded border border-outline-variant/50 bg-surface-container-low"
+                required
+                placeholder="e.g., Saidpur Hospital"
+                value={destinationHospital}
+                onChange={(e) => setDestinationHospital(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-outline-variant/60 bg-surface-container-low font-sans text-[13px] outline-none focus:ring-2 focus:ring-primary/20"
               />
             </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block font-sans text-[11px] uppercase tracking-wider text-outline font-semibold mb-1">
+                  Urgency
+                </label>
+                <GlassSelect
+                  value={priority}
+                  onChange={(e) => setPriority(e.target.value)}
+                  className="w-full"
+                >
+                  <option value="CODE_RED">Emergency</option>
+                  <option value="URGENT">Urgent</option>
+                  <option value="STANDARD">Normal</option>
+                </GlassSelect>
+              </div>
+              <div>
+                <label className="block font-sans text-[11px] uppercase tracking-wider text-outline font-semibold mb-1">
+                  Travel Time (Mins)
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  placeholder="e.g., 10"
+                  value={etaMinutes}
+                  onChange={(e) => setEtaMinutes(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-outline-variant/60 bg-surface-container-low font-sans text-[13px] outline-none focus:ring-2 focus:ring-primary/20"
+                />
+              </div>
+            </div>
+
             <button
               type="submit"
               disabled={dispatchMutation.isPending}
-              className="mt-2 py-2.5 bg-error text-on-error rounded font-label-md text-label-md font-bold uppercase"
+              className="mt-2 py-2.5 bg-error hover:bg-error/90 text-on-error rounded-xl font-sans text-[13px] font-semibold transition-all shadow-sm"
             >
-              {dispatchMutation.isPending ? 'Dispatching...' : 'Authorize Dispatch'}
+              {dispatchMutation.isPending ? 'Sending...' : 'Send Ambulance Now'}
             </button>
           </form>
         )}
