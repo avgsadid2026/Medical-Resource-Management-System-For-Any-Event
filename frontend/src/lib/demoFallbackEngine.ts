@@ -1043,18 +1043,6 @@ export function handleDemoFallbackRequest<T>(
   // 3. NOTICES
   if (pathname === '/notices') {
     if (method === 'GET') {
-      if (db.incidents.length > 0 && !db.notices.some((n) => n.id.startsWith('not-inc-'))) {
-        const synced = db.incidents.map((inc) => {
-          const reporter = db.users.find((u) => u.id === inc.reportedByUserId);
-          return buildIncidentNotice(
-            inc,
-            reporter?.fullName ?? 'Medical Team',
-            reporter?.role ?? 'VOLUNTEER'
-          );
-        });
-        db.notices = [...synced, ...db.notices];
-        saveDb(db);
-      }
       return { data: db.notices as unknown as T };
     }
     if (method === 'POST') {
