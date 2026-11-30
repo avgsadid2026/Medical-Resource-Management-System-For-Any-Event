@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Menu,
   X,
@@ -26,40 +26,14 @@ const SECTIONS = [
 export function DashboardLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [inAppToast, setInAppToast] = useState<{ id: string; title: string; priority: string } | null>(null);
   const [bellOpen, setBellOpen] = useState(false);
   const bellRef = useRef<HTMLDivElement>(null);
 
-  const storageKey = user ? `emrms_read_notices_${user.id}` : 'emrms_read_notices_guest';
-
-  // In-app read tracking per user
-  const [readIds, setReadIds] = useState<Set<string>>(() => {
-    try {
-      const raw = localStorage.getItem(storageKey);
-      return raw ? new Set(JSON.parse(raw)) : new Set();
-    } catch {
-      return new Set();
-    }
-  });
-
-  useEffect(() => {
-    const handleReadSync = () => {
-      try {
-        const raw = localStorage.getItem(storageKey);
-        setReadIds(raw ? new Set(JSON.parse(raw)) : new Set());
-      } catch {
-        setReadIds(new Set());
-      }
-    };
-    handleReadSync();
-    window.addEventListener('emrms_notices_read_updated', handleReadSync);
-    window.addEventListener('storage', handleReadSync);
-    return () => {
-      window.removeEventListener('emrms_notices_read_updated', handleReadSync);
-      window.removeEventListener('storage', handleReadSync);
-    };
-  }, [storageKey]);
+  // Optimistic read overrides (synced to cloud Firestore via API)
+  const [optimisticRead, setOptimisticRead] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -94,12 +68,33 @@ export function DashboardLayout() {
   const { data: notices = [] } = useQuery({
     queryKey: ['layout-notices'],
     queryFn: async () => {
-      const { data } = await apiRequest<Array<{ id: string; title: string; priority: string; isPublished: boolean; content: string }>>('/notices');
+      const { data } = await apiRequest<
+        Array<{
+          id: string;
+          title: string;
+          priority: string;
+          isPublished: boolean;
+          content: string;
+          readByUserIds?: string[];
+        }>
+      >('/notices');
       return data;
     },
     enabled: Boolean(user),
     refetchInterval: 5000,
   });
+
+  const readIds = useMemo(() => {
+    const set = new Set<string>();
+    for (const n of notices) {
+      const override = optimisticRead[n.id];
+      const serverRead = Boolean(user && n.readByUserIds?.includes(user.id));
+      if (override !== undefined ? override : serverRead) {
+        set.add(n.id);
+      }
+    }
+    return set;
+  }, [notices, optimisticRead, user]);
 
   const publishedNotices = notices.filter((n) => n.isPublished);
   const unreadNotices = publishedNotices.filter((n) => !readIds.has(n.id));
@@ -107,21 +102,24 @@ export function DashboardLayout() {
   const hasUnreadEmergency = unreadNotices.some((n) => n.priority === 'EMERGENCY');
 
   const markAsRead = (id: string) => {
-    setReadIds((prev) => {
-      const next = new Set(prev);
-      next.add(id);
-      localStorage.setItem(storageKey, JSON.stringify(Array.from(next)));
-      window.dispatchEvent(new Event('emrms_notices_read_updated'));
-      return next;
+    setOptimisticRead((prev) => ({ ...prev, [id]: true }));
+    void apiRequest(`/notices/${id}/read`, {
+      method: 'POST',
+      body: { read: true },
+    }).finally(() => {
+      void queryClient.invalidateQueries({ queryKey: ['notices'] });
+      void queryClient.invalidateQueries({ queryKey: ['layout-notices'] });
     });
   };
 
   const markAllAsRead = () => {
-    const allIds = publishedNotices.map((n) => n.id);
-    const next = new Set([...Array.from(readIds), ...allIds]);
-    setReadIds(next);
-    localStorage.setItem(storageKey, JSON.stringify(Array.from(next)));
-    window.dispatchEvent(new Event('emrms_notices_read_updated'));
+    const overrides: Record<string, boolean> = {};
+    for (const n of publishedNotices) overrides[n.id] = true;
+    setOptimisticRead((prev) => ({ ...prev, ...overrides }));
+    void apiRequest('/notices/mark-all-read', { method: 'POST' }).finally(() => {
+      void queryClient.invalidateQueries({ queryKey: ['notices'] });
+      void queryClient.invalidateQueries({ queryKey: ['layout-notices'] });
+    });
   };
 
   // Watch for new notices to trigger in-app toast

@@ -40,6 +40,7 @@ export interface NoticeItem {
   updatedAt: string;
   authorName: string;
   authorRole: string;
+  readByUserIds?: string[];
 }
 
 interface QuickAlertItem {
@@ -106,17 +107,8 @@ export function NoticeBoardPage() {
   const [targetRole, setTargetRole] = useState<'ALL' | 'DOCTOR' | 'NURSE' | 'VOLUNTEER' | 'ADMIN'>('ALL');
   const [isPublished, setIsPublished] = useState(true);
 
-  const storageKey = user ? `emrms_read_notices_${user.id}` : 'emrms_read_notices_guest';
-
-  // In-app read tracking per user
-  const [readIds, setReadIds] = useState<Set<string>>(() => {
-    try {
-      const raw = localStorage.getItem(storageKey);
-      return raw ? new Set(JSON.parse(raw)) : new Set();
-    } catch {
-      return new Set();
-    }
-  });
+  // Optimistic local read overrides (synced to cloud Firestore via API)
+  const [optimisticRead, setOptimisticRead] = useState<Record<string, boolean>>({});
 
   const canManage = hasRole(user?.role, ['SUPER_ADMIN']);
   const canViewAlerts = hasRole(user?.role, ['SUPER_ADMIN', 'DOCTOR', 'NURSE', 'DISPATCHER']);
@@ -125,8 +117,20 @@ export function NoticeBoardPage() {
   const { data: notices = [], isLoading } = useQuery({
     queryKey: ['notices'],
     queryFn: async () => (await apiRequest<NoticeItem[]>('/notices')).data,
-    refetchInterval: 8000,
+    refetchInterval: 5000,
   });
+
+  const readIds = useMemo(() => {
+    const set = new Set<string>();
+    for (const n of notices) {
+      const override = optimisticRead[n.id];
+      const serverRead = Boolean(user && n.readByUserIds?.includes(user.id));
+      if (override !== undefined ? override : serverRead) {
+        set.add(n.id);
+      }
+    }
+    return set;
+  }, [notices, optimisticRead, user]);
 
   const { data: alerts = [] } = useQuery({
     queryKey: ['alerts', 'ALL'],
@@ -183,31 +187,35 @@ export function NoticeBoardPage() {
   });
 
   const markAsRead = (id: string) => {
-    setReadIds((prev) => {
-      const next = new Set(prev);
-      next.add(id);
-      localStorage.setItem(storageKey, JSON.stringify(Array.from(next)));
-      window.dispatchEvent(new Event('emrms_notices_read_updated'));
-      return next;
+    setOptimisticRead((prev) => ({ ...prev, [id]: true }));
+    void apiRequest(`/notices/${id}/read`, {
+      method: 'POST',
+      body: { read: true },
+    }).finally(() => {
+      void queryClient.invalidateQueries({ queryKey: ['notices'] });
+      void queryClient.invalidateQueries({ queryKey: ['layout-notices'] });
     });
   };
 
   const markAsUnread = (id: string) => {
-    setReadIds((prev) => {
-      const next = new Set(prev);
-      next.delete(id);
-      localStorage.setItem(storageKey, JSON.stringify(Array.from(next)));
-      window.dispatchEvent(new Event('emrms_notices_read_updated'));
-      return next;
+    setOptimisticRead((prev) => ({ ...prev, [id]: false }));
+    void apiRequest(`/notices/${id}/read`, {
+      method: 'POST',
+      body: { read: false },
+    }).finally(() => {
+      void queryClient.invalidateQueries({ queryKey: ['notices'] });
+      void queryClient.invalidateQueries({ queryKey: ['layout-notices'] });
     });
   };
 
   const markAllAsRead = () => {
-    const allIds = notices.map((n) => n.id);
-    const next = new Set(allIds);
-    setReadIds(next);
-    localStorage.setItem(storageKey, JSON.stringify(allIds));
-    window.dispatchEvent(new Event('emrms_notices_read_updated'));
+    const overrides: Record<string, boolean> = {};
+    for (const n of notices) overrides[n.id] = true;
+    setOptimisticRead((prev) => ({ ...prev, ...overrides }));
+    void apiRequest('/notices/mark-all-read', { method: 'POST' }).finally(() => {
+      void queryClient.invalidateQueries({ queryKey: ['notices'] });
+      void queryClient.invalidateQueries({ queryKey: ['layout-notices'] });
+    });
   };
 
   const createMutation = useMutation({

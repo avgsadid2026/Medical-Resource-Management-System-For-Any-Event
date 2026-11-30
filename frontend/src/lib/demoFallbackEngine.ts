@@ -197,6 +197,7 @@ interface DemoDb {
     updatedAt: string;
     authorName: string;
     authorRole: string;
+    readByUserIds?: string[];
   }>;
   medicines: Array<{
     id: string;
@@ -1036,6 +1037,7 @@ export function handleDemoFallbackRequest<T>(
     updatedAt: new Date().toISOString(),
     authorName: reporterName,
     authorRole: reporterRole,
+    readByUserIds: [],
   });
 
   // 3. NOTICES
@@ -1067,6 +1069,7 @@ export function handleDemoFallbackRequest<T>(
         updatedAt: new Date().toISOString(),
         authorName: user.fullName,
         authorRole: user.role,
+        readByUserIds: [],
       };
       db.notices.unshift(created);
       saveDb(db);
@@ -1074,8 +1077,33 @@ export function handleDemoFallbackRequest<T>(
     }
   }
 
+  if (pathname === '/notices/mark-all-read' && method === 'POST') {
+    for (const n of db.notices) {
+      const set = new Set(n.readByUserIds ?? []);
+      set.add(user.id);
+      n.readByUserIds = Array.from(set);
+    }
+    saveDb(db);
+    return { data: { updated: db.notices.length } as unknown as T };
+  }
+
   if (pathname.startsWith('/notices/')) {
-    const id = pathname.replace('/notices/', '');
+    const rest = pathname.replace('/notices/', '');
+    const [id, sub] = rest.split('/');
+    if (sub === 'read' && method === 'POST') {
+      const target = db.notices.find((n) => n.id === id);
+      if (target) {
+        const set = new Set(target.readByUserIds ?? []);
+        if (payload.read === false) {
+          set.delete(user.id);
+        } else {
+          set.add(user.id);
+        }
+        target.readByUserIds = Array.from(set);
+        saveDb(db);
+        return { data: target as unknown as T };
+      }
+    }
     if (method === 'PATCH') {
       const idx = db.notices.findIndex((n) => n.id === id);
       if (idx >= 0) {
