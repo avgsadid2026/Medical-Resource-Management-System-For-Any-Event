@@ -8,8 +8,6 @@ import {
   KpiCard,
   Modal,
   PageHeader,
-  StatusBadge,
-  TriageBadge,
 } from '@/components/shared/UiPrimitives';
 import { useAuth } from '@/features/auth/AuthContext';
 import { apiRequest, ApiError } from '@/lib/apiClient';
@@ -43,6 +41,7 @@ export function IncidentManagementPage() {
   const [patientId, setPatientId] = useState('');
   const [leadDoctorId, setLeadDoctorId] = useState('');
   const [triagePriority, setTriagePriority] = useState('P3_MINOR');
+  const [incidentStatus, setIncidentStatus] = useState('REPORTED');
   const [category, setCategory] = useState('HEAT');
   const [locationText, setLocationText] = useState('');
   const [chiefComplaint, setChiefComplaint] = useState('');
@@ -90,7 +89,7 @@ export function IncidentManagementPage() {
       if (!canFullCreate) {
         return apiRequest('/incidents/report', {
           method: 'POST',
-          body: { locationText, chiefComplaint, category },
+          body: { locationText, chiefComplaint, category, triagePriority, status: incidentStatus },
         });
       }
       return apiRequest('/incidents', {
@@ -99,6 +98,7 @@ export function IncidentManagementPage() {
           patientId: patientId || null,
           leadDoctorId: leadDoctorId || null,
           triagePriority,
+          status: incidentStatus,
           category,
           locationText,
           chiefComplaint,
@@ -313,26 +313,22 @@ export function IncidentManagementPage() {
                       </div>
                     </td>
                     <td className="py-3 px-3">
-                      {canFullCreate ? (
-                        <GlassSelect
-                          aria-label="Change priority"
-                          value={inc.triagePriority}
-                          disabled={updateIncidentMutation.isPending}
-                          onChange={(e) =>
-                            updateIncidentMutation.mutate({
-                              id: inc.id,
-                              data: { triagePriority: e.target.value },
-                            })
-                          }
-                          className="py-1 min-w-[110px]"
-                        >
-                          <option value="P1_IMMEDIATE">Critical</option>
-                          <option value="P2_URGENT">Urgent</option>
-                          <option value="P3_MINOR">Minor</option>
-                        </GlassSelect>
-                      ) : (
-                        <TriageBadge priority={inc.triagePriority} />
-                      )}
+                      <GlassSelect
+                        aria-label="Change priority"
+                        value={inc.triagePriority}
+                        disabled={updateIncidentMutation.isPending}
+                        onChange={(e) =>
+                          updateIncidentMutation.mutate({
+                            id: inc.id,
+                            data: { triagePriority: e.target.value },
+                          })
+                        }
+                        className="py-1 min-w-[110px]"
+                      >
+                        <option value="P1_IMMEDIATE">Critical</option>
+                        <option value="P2_URGENT">Urgent</option>
+                        <option value="P3_MINOR">Minor</option>
+                      </GlassSelect>
                     </td>
                     {!isVolunteer && (
                       <td className="py-3 px-3 whitespace-nowrap">
@@ -340,26 +336,22 @@ export function IncidentManagementPage() {
                       </td>
                     )}
                     <td className="py-3 px-3">
-                      {canFullCreate ? (
-                        <GlassSelect
-                          aria-label="Change status"
-                          value={inc.status}
-                          disabled={updateIncidentMutation.isPending}
-                          onChange={(e) =>
-                            updateIncidentMutation.mutate({
-                              id: inc.id,
-                              data: { status: e.target.value },
-                            })
-                          }
-                          className="py-1 min-w-[125px]"
-                        >
-                          <option value="REPORTED">Reported</option>
-                          <option value="OBSERVATION">Observation</option>
-                          <option value="DISCHARGED">Discharged</option>
-                        </GlassSelect>
-                      ) : (
-                        <StatusBadge status={inc.status} />
-                      )}
+                      <GlassSelect
+                        aria-label="Change status"
+                        value={inc.status}
+                        disabled={updateIncidentMutation.isPending}
+                        onChange={(e) =>
+                          updateIncidentMutation.mutate({
+                            id: inc.id,
+                            data: { status: e.target.value },
+                          })
+                        }
+                        className="py-1 min-w-[125px]"
+                      >
+                        <option value="REPORTED">Reported</option>
+                        <option value="OBSERVATION">Observation</option>
+                        <option value="DISCHARGED">Discharged</option>
+                      </GlassSelect>
                     </td>
                     {!isVolunteer && (
                       <td className="py-3 px-4 text-right whitespace-nowrap">
@@ -406,40 +398,55 @@ export function IncidentManagementPage() {
       >
         <form onSubmit={handleCreate} className="flex flex-col gap-3.5">
           {canFullCreate && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label className="block font-sans text-[11px] uppercase tracking-wider text-outline font-semibold mb-1">
-                  Patient (Optional)
-                </label>
-                <GlassSelect
-                  value={patientId}
-                  onChange={(e) => setPatientId(e.target.value)}
-                  className="w-full"
-                >
-                  <option value="">-- Unlinked / Register Later --</option>
-                  {patients.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.recordCode} — {p.fullName}
-                    </option>
-                  ))}
-                </GlassSelect>
-              </div>
-              <div>
-                <label className="block font-sans text-[11px] uppercase tracking-wider text-outline font-semibold mb-1">
-                  Priority
-                </label>
-                <GlassSelect
-                  value={triagePriority}
-                  onChange={(e) => setTriagePriority(e.target.value)}
-                  className="w-full"
-                >
-                  <option value="P1_IMMEDIATE">Critical</option>
-                  <option value="P2_URGENT">Urgent</option>
-                  <option value="P3_MINOR">Minor</option>
-                </GlassSelect>
-              </div>
+            <div>
+              <label className="block font-sans text-[11px] uppercase tracking-wider text-outline font-semibold mb-1">
+                Patient (Optional)
+              </label>
+              <GlassSelect
+                value={patientId}
+                onChange={(e) => setPatientId(e.target.value)}
+                className="w-full"
+              >
+                <option value="">-- No Patient / Add Later --</option>
+                {patients.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.fullName}
+                  </option>
+                ))}
+              </GlassSelect>
             </div>
           )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label className="block font-sans text-[11px] uppercase tracking-wider text-outline font-semibold mb-1">
+                Priority
+              </label>
+              <GlassSelect
+                value={triagePriority}
+                onChange={(e) => setTriagePriority(e.target.value)}
+                className="w-full"
+              >
+                <option value="P1_IMMEDIATE">Critical</option>
+                <option value="P2_URGENT">Urgent</option>
+                <option value="P3_MINOR">Minor</option>
+              </GlassSelect>
+            </div>
+            <div>
+              <label className="block font-sans text-[11px] uppercase tracking-wider text-outline font-semibold mb-1">
+                Status
+              </label>
+              <GlassSelect
+                value={incidentStatus}
+                onChange={(e) => setIncidentStatus(e.target.value)}
+                className="w-full"
+              >
+                <option value="REPORTED">Reported</option>
+                <option value="OBSERVATION">Observation</option>
+                <option value="DISCHARGED">Discharged</option>
+              </GlassSelect>
+            </div>
+          </div>
 
           <div>
             <label className="block font-sans text-[11px] uppercase tracking-wider text-outline font-semibold mb-1">

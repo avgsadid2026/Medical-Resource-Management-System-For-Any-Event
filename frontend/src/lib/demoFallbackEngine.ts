@@ -1102,7 +1102,7 @@ export function handleDemoFallbackRequest<T>(
         incidentCode: code,
         admittedAt: new Date().toISOString(),
         triagePriority: String(payload.triagePriority ?? 'P3_MINOR'),
-        status: 'REPORTED',
+        status: String(payload.status ?? 'REPORTED'),
         category: String(payload.category ?? 'HEAT'),
         chiefComplaint: String(payload.chiefComplaint ?? 'Field incident report'),
         hpiNotes: null,
