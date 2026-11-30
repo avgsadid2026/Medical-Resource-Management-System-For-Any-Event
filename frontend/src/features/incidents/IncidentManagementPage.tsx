@@ -113,6 +113,7 @@ export function IncidentManagementPage() {
       void queryClient.invalidateQueries({ queryKey: ['incidents'] });
       void queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
       void queryClient.invalidateQueries({ queryKey: ['notices'] });
+      void queryClient.invalidateQueries({ queryKey: ['layout-notices'] });
       void queryClient.invalidateQueries({ queryKey: ['audit-logs'] });
     },
     onError: (err) =>
@@ -126,6 +127,7 @@ export function IncidentManagementPage() {
       void queryClient.invalidateQueries({ queryKey: ['incidents'] });
       void queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
       void queryClient.invalidateQueries({ queryKey: ['notices'] });
+      void queryClient.invalidateQueries({ queryKey: ['layout-notices'] });
       void queryClient.invalidateQueries({ queryKey: ['audit-logs'] });
     },
     onError: (err) =>
@@ -149,6 +151,7 @@ export function IncidentManagementPage() {
       void queryClient.invalidateQueries({ queryKey: ['incidents'] });
       void queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
       void queryClient.invalidateQueries({ queryKey: ['notices'] });
+      void queryClient.invalidateQueries({ queryKey: ['layout-notices'] });
       void queryClient.invalidateQueries({ queryKey: ['audit-logs'] });
     },
     onError: (err) =>

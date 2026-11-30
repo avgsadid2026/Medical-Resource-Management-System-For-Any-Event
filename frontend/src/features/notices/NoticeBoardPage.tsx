@@ -223,6 +223,7 @@ export function NoticeBoardPage() {
       setPriority('NORMAL');
       setErrorMsg(null);
       void queryClient.invalidateQueries({ queryKey: ['notices'] });
+      void queryClient.invalidateQueries({ queryKey: ['layout-notices'] });
       void queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
     },
     onError: (err) =>
@@ -240,6 +241,7 @@ export function NoticeBoardPage() {
       setActiveNotice(null);
       setErrorMsg(null);
       void queryClient.invalidateQueries({ queryKey: ['notices'] });
+      void queryClient.invalidateQueries({ queryKey: ['layout-notices'] });
       void queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
     },
     onError: (err) =>
@@ -254,6 +256,7 @@ export function NoticeBoardPage() {
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['notices'] });
+      void queryClient.invalidateQueries({ queryKey: ['layout-notices'] });
       void queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
     },
   });
@@ -263,6 +266,7 @@ export function NoticeBoardPage() {
       apiRequest(`/notices/${id}`, { method: 'DELETE' }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['notices'] });
+      void queryClient.invalidateQueries({ queryKey: ['layout-notices'] });
       void queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
     },
   });

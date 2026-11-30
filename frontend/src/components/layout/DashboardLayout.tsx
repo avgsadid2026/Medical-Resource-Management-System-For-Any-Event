@@ -98,7 +98,7 @@ export function DashboardLayout() {
       return data;
     },
     enabled: Boolean(user),
-    refetchInterval: 12000,
+    refetchInterval: 5000,
   });
 
   const publishedNotices = notices.filter((n) => n.isPublished);
@@ -271,7 +271,18 @@ export function DashboardLayout() {
                             {item.label}
                           </span>
                         </div>
-                        {item.showAlertBadge && (alertsCount ?? 0) > 0 && (
+                        {item.path === '/notices' && unreadCount > 0 && (
+                          <span
+                            className={cn(
+                              'min-w-[20px] h-5 px-1.5 rounded-full flex items-center justify-center font-mono text-[11px] font-bold text-white shrink-0 shadow-sm',
+                              hasUnreadEmergency ? 'bg-rose-500' : 'bg-blue-500'
+                            )}
+                            title={`${unreadCount} unread notice${unreadCount > 1 ? 's' : ''}`}
+                          >
+                            {unreadCount > 99 ? '99+' : unreadCount}
+                          </span>
+                        )}
+                        {item.showAlertBadge && item.path !== '/notices' && (alertsCount ?? 0) > 0 && (
                           <span className="bg-error text-white font-mono text-[10.5px] px-1.5 py-0.5 rounded-full font-bold shrink-0">
                             {alertsCount}
                           </span>
