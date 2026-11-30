@@ -123,9 +123,34 @@ export function IncidentManagementPage() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['incidents'] });
       void queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
+      void queryClient.invalidateQueries({ queryKey: ['audit-logs'] });
     },
     onError: (err) =>
       setErrorMsg(err instanceof ApiError ? err.message : 'Discharge failed.'),
+  });
+
+  const updateIncidentMutation = useMutation({
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: { triagePriority?: string; status?: string };
+    }) =>
+      apiRequest(`/incidents/${id}`, {
+        method: 'PATCH',
+        body: data,
+      }),
+    onSuccess: () => {
+      setErrorMsg(null);
+      void queryClient.invalidateQueries({ queryKey: ['incidents'] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
+      void queryClient.invalidateQueries({ queryKey: ['audit-logs'] });
+    },
+    onError: (err) =>
+      setErrorMsg(
+        err instanceof ApiError ? err.message : 'Failed to update incident.'
+      ),
   });
 
   const incidents = incidentsRes?.data ?? [];
@@ -288,7 +313,26 @@ export function IncidentManagementPage() {
                       </div>
                     </td>
                     <td className="py-3 px-3">
-                      <TriageBadge priority={inc.triagePriority} />
+                      {canFullCreate ? (
+                        <GlassSelect
+                          aria-label="Change priority"
+                          value={inc.triagePriority}
+                          disabled={updateIncidentMutation.isPending}
+                          onChange={(e) =>
+                            updateIncidentMutation.mutate({
+                              id: inc.id,
+                              data: { triagePriority: e.target.value },
+                            })
+                          }
+                          className="py-1 min-w-[110px]"
+                        >
+                          <option value="P1_IMMEDIATE">Critical</option>
+                          <option value="P2_URGENT">Urgent</option>
+                          <option value="P3_MINOR">Minor</option>
+                        </GlassSelect>
+                      ) : (
+                        <TriageBadge priority={inc.triagePriority} />
+                      )}
                     </td>
                     {!isVolunteer && (
                       <td className="py-3 px-3 whitespace-nowrap">
@@ -296,7 +340,26 @@ export function IncidentManagementPage() {
                       </td>
                     )}
                     <td className="py-3 px-3">
-                      <StatusBadge status={inc.status} />
+                      {canFullCreate ? (
+                        <GlassSelect
+                          aria-label="Change status"
+                          value={inc.status}
+                          disabled={updateIncidentMutation.isPending}
+                          onChange={(e) =>
+                            updateIncidentMutation.mutate({
+                              id: inc.id,
+                              data: { status: e.target.value },
+                            })
+                          }
+                          className="py-1 min-w-[125px]"
+                        >
+                          <option value="REPORTED">Reported</option>
+                          <option value="OBSERVATION">Observation</option>
+                          <option value="DISCHARGED">Discharged</option>
+                        </GlassSelect>
+                      ) : (
+                        <StatusBadge status={inc.status} />
+                      )}
                     </td>
                     {!isVolunteer && (
                       <td className="py-3 px-4 text-right whitespace-nowrap">

@@ -1140,6 +1140,23 @@ export function handleDemoFallbackRequest<T>(
       }
       if (method === 'PATCH') {
         Object.assign(found, payload);
+        db.auditLogs.unshift({
+          id: `log-${Date.now()}`,
+          action: 'INCIDENT_UPDATED',
+          entityType: 'MedicalIncident',
+          entityId: found.id,
+          summary: `Updated incident (${found.chiefComplaint || found.locationText}) — Priority: ${found.triagePriority}, Status: ${found.status}.`,
+          beforeJson: null,
+          afterJson: payload,
+          ipAddress: '127.0.0.1',
+          createdAt: new Date().toISOString(),
+          actor: {
+            id: user.id,
+            fullName: user.fullName,
+            email: user.email,
+            role: user.role,
+          },
+        });
         saveDb(db);
         return { data: enrichIncident(found) as unknown as T };
       }
