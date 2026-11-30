@@ -42,7 +42,7 @@ export function IncidentManagementPage() {
   // Create form state
   const [patientId, setPatientId] = useState('');
   const [leadDoctorId, setLeadDoctorId] = useState('');
-  const [triagePriority, setTriagePriority] = useState('P2_URGENT');
+  const [triagePriority, setTriagePriority] = useState('P3_MINOR');
   const [category, setCategory] = useState('HEAT');
   const [locationText, setLocationText] = useState('');
   const [chiefComplaint, setChiefComplaint] = useState('');
